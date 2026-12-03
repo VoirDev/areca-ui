@@ -166,8 +166,9 @@ fun KeyEvent.toKeyAction(decimalSeparator: Char = '.'): KeyAction?   // null for
 - On desktop map hardware keys with `onPreviewKeyEvent { it.toKeyAction(',')?.let { a -> onKeyAction(a); true } ?: false }`.
 - Rows keep left-to-right order in right-to-left locales.
 - **Haptics are built in.** Every press of an enabled key — in `KeyboardKeys` and in
-  `KeyboardLayout(grid = …)`, which draws through it — plays the platform's keyboard tap
-  (`HapticFeedbackType.KeyboardTap`) through `LocalHapticFeedback`, before the key's action. It needs
+  `KeyboardLayout(grid = …)`, which draws through it — plays the platform's keyboard tap through
+  `LocalHapticFeedback`, before the key's action: `HapticFeedbackType.KeyboardTap` on Android,
+  `HapticFeedbackType.VirtualKey` on iOS, where Compose plays nothing for `KeyboardTap`. It needs
   no `VIBRATE` permission and follows the user's system setting for touch feedback. Never vibrate
   from the app on a key press. To silence it — a screenshot test, a keyboard that must stay still —
   `CompositionLocalProvider(LocalKeyboardHaptics provides false) { … }`.

@@ -67,6 +67,9 @@ All notable changes to the Areca libraries. The format follows
 
 ### Fixed
 
+- `keyboard`: a key press vibrates on iOS. Keys asked for `HapticFeedbackType.KeyboardTap`, which
+  Compose plays nothing for on iOS; there they now ask for `HapticFeedbackType.VirtualKey`, a light
+  tap. Android keeps the keyboard tap.
 - `foundation`: a `Section` takes the screen gutter of the place it is drawn. Section sizes built
   once at the theme's root — an app's `LocalSettingsSizes` in its component defaults — kept the
   window's gutter, so a section in a narrower pane (a `ContentColumn` on a tablet) sat 8dp further in

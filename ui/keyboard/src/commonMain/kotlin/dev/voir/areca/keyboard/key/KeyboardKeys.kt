@@ -32,7 +32,6 @@ import dev.voir.areca.keyboard.layout.KeyboardSize
 import dev.voir.areca.keyboard.layout.KeyboardStyle
 import dev.voir.areca.keyboard.layout.LocalKeyboardSize
 import dev.voir.areca.keyboard.layout.LocalKeyboardStyle
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -198,7 +197,7 @@ private fun RowScope.KeyItem(
         onClick = {
             // The platform's own key feedback: it needs no permission and follows the user's
             // system setting for touch feedback.
-            if (tick) haptics.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+            if (tick) haptics.performHapticFeedback(KeyTapHaptic)
             key.onClick()
         },
         modifier = if (description != null) {

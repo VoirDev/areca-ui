@@ -218,8 +218,9 @@ KeyboardGrid(
 
 ### Haptics
 
-Every press of an enabled key plays the platform's keyboard tap feedback
-(`HapticFeedbackType.KeyboardTap`) through `LocalHapticFeedback`, before the key's action runs. It
+Every press of an enabled key plays the platform's keyboard tap feedback through
+`LocalHapticFeedback`, before the key's action runs: `HapticFeedbackType.KeyboardTap` on Android
+and `HapticFeedbackType.VirtualKey` on iOS, where Compose plays nothing for `KeyboardTap`. It
 needs no `VIBRATE` permission and follows the user's system setting for touch feedback, so the app
 adds no vibration of its own. `KeyboardLayout(grid = …)` draws its keys through `KeyboardKeys` and
 behaves the same.
