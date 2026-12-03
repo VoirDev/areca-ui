@@ -169,7 +169,8 @@ fun KeyEvent.toKeyAction(decimalSeparator: Char = '.'): KeyAction?   // null for
   `KeyboardLayout(grid = …)`, which draws through it — plays the platform's keyboard tap through
   `LocalHapticFeedback`, before the key's action: `HapticFeedbackType.KeyboardTap` on Android,
   `HapticFeedbackType.VirtualKey` on iOS, where Compose plays nothing for `KeyboardTap`. It needs
-  no `VIBRATE` permission and follows the user's system setting for touch feedback. Never vibrate
+  no `VIBRATE` permission and follows the user's system setting for touch feedback. On iOS the
+  first keyboard shown in a run prepares the haptics, so the first press does not stall. Never vibrate
   from the app on a key press. To silence it — a screenshot test, a keyboard that must stay still —
   `CompositionLocalProvider(LocalKeyboardHaptics provides false) { … }`.
 - **An app-wide "haptic feedback" setting** turns off more than keys: provide a silent
