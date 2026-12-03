@@ -225,6 +225,10 @@ needs no `VIBRATE` permission and follows the user's system setting for touch fe
 adds no vibration of its own. `KeyboardLayout(grid = …)` draws its keys through `KeyboardKeys` and
 behaves the same.
 
+On iOS the first keyboard shown in a run prepares a light impact after its first frame, so the first
+press plays at once: Compose never prepares the feedback generator it plays a key's tap with.
+Preparing plays nothing, so a silent `LocalHapticFeedback` stays silent.
+
 `LocalKeyboardHaptics` (`true` by default) turns it off for the keyboards below it — in a
 screenshot test, say:
 

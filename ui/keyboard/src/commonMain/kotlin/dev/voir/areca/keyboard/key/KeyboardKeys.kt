@@ -77,6 +77,7 @@ public fun KeyboardKeys(
     size: KeyboardSize = LocalKeyboardSize.current ?: KeyboardSize.Default,
     maxKeyHeight: Dp = Dp.Unspecified,
 ) {
+    if (LocalKeyboardHaptics.current) KeyTapWarmUp()
     if (maxKeyHeight == Dp.Unspecified) {
         KeyRows(grid = grid, modifier = modifier.fillMaxWidth(), style = style, size = size, keyHeight = size.keyHeight)
         return
