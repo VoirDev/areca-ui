@@ -8,6 +8,16 @@ All notable changes to the Areca libraries. The format follows
 
 ### Added
 
+- `foundation`: `SuggestionField`, free text with suggestions in a panel floating under it — the
+  user's recent values on focus, matches as they type — that takes the typed text as it is when none
+  fits. The caller passes the matching `SelectOptionSection`s and `loading`; the panel keeps its size
+  while open, keeps the rows under a loading line, pins a "Use “…”" row (`onUseTyped`), and closes on
+  a pick, the keyboard's action, Escape or a press outside. It opens once the keyboard has settled
+  and the page has scrolled to fit it, picks its side once, keeps its height above the field, and
+  stops short of the keyboard and `BaseLayout`'s bars. The app draws the rows through `row`
+  (`SuggestionRow`), with `SuggestionFieldDefaults.Row` as the stock one. Worded by
+  `SuggestionFieldLabels`, once through `LocalSuggestionFieldLabels`.
+
 - `foundation`: `AdaptiveMenu(state, groups = …)` draws actions in groups, one full-width hairline
   between groups and none inside one, with destructive actions moved to a last group in the danger
   ink. `presentation` picks its form on every window: `AdaptiveMenuPresentation.Dropdown`, the
@@ -67,9 +77,20 @@ All notable changes to the Areca libraries. The format follows
 
 ### Fixed
 
+- `foundation`: a `Chip`'s remove cross no longer grows the chip. It reserved a 48dp target inside
+  the capsule, drawing a 28dp chip 60dp tall beside a toggle or a press; a finger still hits it a
+  little beyond its glyph.
 - `keyboard`: a key press vibrates on iOS. Keys asked for `HapticFeedbackType.KeyboardTap`, which
   Compose plays nothing for on iOS; there they now ask for `HapticFeedbackType.VirtualKey`, a light
   tap. Android keeps the keyboard tap.
+- `foundation`: a focused field scrolls fully into view — its box, the room for a label above it
+  and a gap under it — when it takes focus and again once the keyboard settles, so a bottom bar or
+  the keyboard no longer covers its lower part. `Field`, every field drawn on it and `FieldRow`
+  do this without app code; before, only the line with the cursor was kept in view, flush against
+  the bar.
+- `foundation`: a `FieldGroup` scrolls into view whole while anything in it holds focus — its label,
+  the control, what its slot draws under the control and its message — so chips under a field no
+  longer stay under a bottom bar or the keyboard. A field inside the group reveals nothing of its own.
 - `keyboard`: on iOS the first key press no longer holds the screen. Compose plays a key's tap with
   a feedback generator it never prepares, so the first tap readied the haptics on the spot, which
   run from Xcode held the main thread for about two seconds. The first keyboard shown in a run now
@@ -89,6 +110,10 @@ All notable changes to the Areca libraries. The format follows
 
 ### Changed
 
+- `foundation`: `ChipSize.touchTarget` sets the room a pressable `Chip` reserves around itself, as
+  `BadgeSize.touchTarget` does for a badge. `ChipSize.default` reserves the sizing's touch target —
+  48dp under touch, none under a pointer, where a chip reserved 48dp under both before. Pass
+  `touchTarget = 0.dp` for chips that wrap onto several lines with the same gap down as across.
 - `foundation`: every `FlowModal` stops at `AdaptiveDefaults.ReadableWidth` (640dp), centred on the
   bottom edge of a wider window: `FlowModalSize.maxWidth` and `FlowModalSize.default(maxWidth = …)`
   default to it instead of `Dp.Unspecified`. `ConfirmSheet`, `SelectFlowModal` and `AdaptiveMenu`'s

@@ -22,6 +22,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import dev.voir.areca.foundation.feedback.ToastHost
 import dev.voir.areca.foundation.feedback.ToastState
 import dev.voir.areca.theme.SurfaceOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.roundToIntRect
 
 /**
  * A screen's frame: a background, bars pinned to the top and bottom edges, and the screen itself.
@@ -86,8 +91,15 @@ public fun BaseLayout(
 
         val floatingActionMargin = ArecaTheme.spacing.xl
         val actionSafeInsets = WindowInsets.safeDrawing
+        // Where the bars cover the content, for panels floating over the page to keep clear of.
+        val bars = remember { BaseLayoutBars() }
+        CompositionLocalProvider(LocalBaseLayoutBars provides bars) {
         // Measured stack: bars sized first, content padded accordingly
-        SubcomposeLayout(Modifier.fillMaxSize()) { constraints ->
+        SubcomposeLayout(
+            Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { bars.frame = it.boundsInWindow().roundToIntRect() },
+        ) { constraints ->
             val layoutW = constraints.maxWidth
             val layoutH = constraints.maxHeight
             // Loose constraints so bars collapse to their intrinsic height
@@ -100,6 +112,8 @@ public fun BaseLayout(
 
             val topHeight = topPlaceables.maxOfOrNull { it.height } ?: 0
             val bottomHeight = bottomPlaceables.maxOfOrNull { it.height } ?: 0
+            bars.topHeight = topHeight
+            bars.bottomHeight = bottomHeight
 
             // The floating action clears the bottom bar, or the navigation bar when there is none.
             val actionPlaceables = if (floatingAction == null) {
@@ -179,6 +193,7 @@ public fun BaseLayout(
                 }
                 toastPlaceables.forEach { it.placeRelative(0, 0) }
             }
+        }
         }
 
         // Overlay — highest z-order. Caller positions via Modifier.align(...)

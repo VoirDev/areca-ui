@@ -298,6 +298,7 @@ public fun FieldRow(
     ) {
         Column(
             modifier = modifier
+                .revealWhileFocused(focusedWithin)
                 .heightIn(min = size.minHeight)
                 // The requester lands on the group rather than on a control, so a tap on the
                 // group's label moves focus to whichever segment can take it first.

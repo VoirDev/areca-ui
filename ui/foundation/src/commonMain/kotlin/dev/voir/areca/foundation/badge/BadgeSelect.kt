@@ -185,9 +185,11 @@ public fun <T> BadgeSelect(
  * the selection — [onSelect] reports the chip pressed, and the caller updates [selected].
  *
  * A chip is drawn filled when it is chosen and soft when it is not. Every chip reserves
- * [BadgeSize.touchTarget], which already leaves room above and below a chip drawn shorter than it;
- * the lines therefore add no gap of their own by default, and the chips on a line are spaced by
- * `spacing.lg` so the gap across matches the gap down.
+ * [BadgeSize.touchTarget], which already leaves room above and below a chip drawn shorter than it,
+ * so the lines add no gap of their own by default. The gap down is then the touch target less the
+ * chip's height, which differs from the gap across. For the same gap both ways, pass a size with
+ * `touchTarget = 0.dp` and the same spacing to [verticalArrangement] as to [horizontalArrangement];
+ * a finger still hits a chip a little beyond its edge where no neighbour claims the touch.
  *
  * @param T Type of the values the choices stand for.
  * @param options Every choice, in the order shown.

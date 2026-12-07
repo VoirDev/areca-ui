@@ -1771,7 +1771,8 @@ fun ProductDetailScreen(
 | `listOf(a, b).joinToString(" · ")` shown to the user | A string resource with placeholders, so a locale can reorder or re-punctuate it |
 | `ConfirmSheetStyle.Default.copy(icon = …Danger, confirm = …Danger)` | `ConfirmSheetStyle.Danger` |
 | `SlidingSelector(…, onSelect = { if (it != null) value = it })` | `SlidingSelector(…, onSelectedChange = { value = it })` |
-| `FlowBadgeSelect(…, verticalArrangement = Arrangement.spacedBy(…))` | Leave the arrangements alone: the chips' touch target already spaces the lines |
+| `FlowBadgeSelect(…, verticalArrangement = Arrangement.spacedBy(…))` with the default size | The chips' touch target already spaces the lines; for the same gap both ways pass `size = ….copy(touchTarget = 0.dp)` with the same `spacedBy` both ways |
+| Chips wrapped in a `FlowRow` that sit further apart down than across | `ChipSize.default(touchTarget = 0.dp)` and the same `spacedBy` both ways |
 | `Checkbox(checked = true, indeterminate = true)` only to get the dash | `indeterminate = true` draws the dash whatever `checked` is; `checked` decides what a tap asks for |
 | `if (sheetSubject != null) FlowModal(…)` for a sheet about something that can be deleted | `FlowModal(item = sheetSubject, …)`, which keeps the last subject until it has animated out |
 | An app `SettingsTint` / `HueTint` palette for settings tiles, or the `blue` ramp recoloured so `Info` reads as an accent | `SettingsRowIcon(imageVector, hue = ArecaTheme.hues.purple)`, `FeaturedIconStyle.solidHue` / `softHue`; `ArecaThemeProvider(hues = …)` to change the set |

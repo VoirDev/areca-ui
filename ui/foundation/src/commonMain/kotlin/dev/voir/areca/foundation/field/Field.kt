@@ -179,6 +179,7 @@ public fun Field(
     ) {
         Box(
             modifier = modifier
+                .revealWhileFocused(hasFocus)
                 .heightIn(min = size.minHeight)
                 .focusGroup() // group focus for children
                 .fieldContainer(

@@ -15,9 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
@@ -224,6 +227,11 @@ public object FieldGroupDefaults {
  * holds focus, which the group learns through [FieldScope.focus], and dimmed while the group is
  * not [enabled].
  *
+ * While anything in the group holds focus, the whole group scrolls into view — the label, the
+ * control, whatever [content] draws under the control, the message — with a gap under it, so a
+ * bottom bar or the keyboard does not cover the chips under a field. It runs when focus arrives and
+ * again once the keyboard settles; a field inside reveals nothing of its own.
+ *
  * @param modifier Modifier applied to the whole group.
  * @param label Text describing the control, or null for a group that carries no label.
  * @param required Whether the label shows a required marker.
@@ -273,6 +281,7 @@ public fun FieldGroup(
     content: @Composable (field: FieldScope) -> Unit,
 ) {
     val focus = remember { FieldFocus() }
+    var focusedWithin by remember { mutableStateOf(false) }
     val scope = fieldGroupScope(
         label = label,
         required = required,
@@ -357,7 +366,9 @@ public fun FieldGroup(
     }
 
     FieldGroupLayout(
-        modifier = modifier,
+        modifier = modifier
+            .onFocusChanged { focusedWithin = it.hasFocus }
+            .revealWhileFocused(focusedWithin, labelAbove = false),
         label = labelSlot,
         message = messageSlot,
         size = size,
@@ -367,7 +378,9 @@ public fun FieldGroup(
         labelSpace = labelSpace,
         messageSpace = messageSpace,
     ) {
-        content(scope)
+        CompositionLocalProvider(LocalRevealedByFieldGroup provides true) {
+            content(scope)
+        }
     }
 }
 
