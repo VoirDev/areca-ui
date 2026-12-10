@@ -533,6 +533,7 @@ Every foundation family, by intent. Signatures, overloads and packages:
 | Show and hide a region; separator | `Expandable`; `HorizontalDivider` / `VerticalDivider` |
 | Screen's primary action pinned to the bottom; with a count; disabled with a reason | `BaseLayout(bottomBar = { BottomActionBar(…) })` — `leading = { Text("3 selected") }`; `enabled = false, hint = "…"`. Not `FlowModalActionBar`, which is for sheets |
 | Form's docked action that validates on press; a line above it | `BottomActionBar(ready = complete, onAction = { attempted = true; if (complete) save() })`; `caption = "…"` |
+| A flow's step: back and forward at the bottom edge | `BottomActionBar(actionText = "Continue", onAction = …, onBack = …)` — a back button at the start, the action at its own width at the end, the step's status in `leading` between them |
 | Floating primary action; toasts above the bars | `BaseLayout(floatingAction = { Button(text, onClick, leading = { Icon(…) }) })`; `BaseLayout(toastState = toasts)` |
 | Total or summary over its breakdown on a rounded panel | `PanelLayout(contentPadding = padding, header = { … }, panel = { … })` |
 | Back to the top when the selected tab is tapped again | `listState.ScrollToTopOnTabReselect()` (`ScrollState`, `LazyListState`, `LazyGridState`); `OnTabReselect { … }` |

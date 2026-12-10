@@ -17,6 +17,9 @@ All notable changes to the Areca libraries. The format follows
   stops short of the keyboard and `BaseLayout`'s bars. The app draws the rows through `row`
   (`SuggestionRow`), with `SuggestionFieldDefaults.Row` as the stock one. Worded by
   `SuggestionFieldLabels`, once through `LocalSuggestionFieldLabels`.
+- `foundation`: `BottomActionBar(onBack = …)` makes the bar a step of a flow: a back button at the
+  start, the action at its own width at the end, and the `leading` slot between them for the step's
+  status, which wraps and ellipsises before either button gives way.
 
 - `foundation`: `AdaptiveMenu(state, groups = …)` draws actions in groups, one full-width hairline
   between groups and none inside one, with destructive actions moved to a last group in the danger
@@ -80,9 +83,6 @@ All notable changes to the Areca libraries. The format follows
 - `foundation`: a `Chip`'s remove cross no longer grows the chip. It reserved a 48dp target inside
   the capsule, drawing a 28dp chip 60dp tall beside a toggle or a press; a finger still hits it a
   little beyond its glyph.
-- `keyboard`: a key press vibrates on iOS. Keys asked for `HapticFeedbackType.KeyboardTap`, which
-  Compose plays nothing for on iOS; there they now ask for `HapticFeedbackType.VirtualKey`, a light
-  tap. Android keeps the keyboard tap.
 - `foundation`: a focused field scrolls fully into view — its box, the room for a label above it
   and a gap under it — when it takes focus and again once the keyboard settles, so a bottom bar or
   the keyboard no longer covers its lower part. `Field`, every field drawn on it and `FieldRow`
@@ -91,6 +91,9 @@ All notable changes to the Areca libraries. The format follows
 - `foundation`: a `FieldGroup` scrolls into view whole while anything in it holds focus — its label,
   the control, what its slot draws under the control and its message — so chips under a field no
   longer stay under a bottom bar or the keyboard. A field inside the group reveals nothing of its own.
+- `keyboard`: a key press vibrates on iOS. Keys asked for `HapticFeedbackType.KeyboardTap`, which
+  Compose plays nothing for on iOS; there they now ask for `HapticFeedbackType.VirtualKey`, a light
+  tap. Android keeps the keyboard tap.
 - `keyboard`: on iOS the first key press no longer holds the screen. Compose plays a key's tap with
   a feedback generator it never prepares, so the first tap readied the haptics on the spot, which
   run from Xcode held the main thread for about two seconds. The first keyboard shown in a run now

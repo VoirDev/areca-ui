@@ -35,6 +35,13 @@ import dev.voir.areca.foundation.LocalTextStyle
 import dev.voir.areca.foundation.button.Button
 import dev.voir.areca.foundation.button.ButtonSize
 import dev.voir.areca.foundation.button.ButtonStyle
+import dev.voir.areca.foundation.button.ActionColor
+import dev.voir.areca.foundation.button.IconButton
+import dev.voir.areca.foundation.button.IconButtonSize
+import dev.voir.areca.foundation.button.IconButtonStyle
+import dev.voir.areca.icon.BundledIcons
+import dev.voir.areca.icon.ChevronLeft
+import dev.voir.areca.theme.ArecaLabels
 import dev.voir.areca.foundation.text.Text
 import dev.voir.areca.theme.ArecaTheme
 
@@ -175,6 +182,11 @@ public val LocalBottomActionBarSize: ProvidableCompositionLocal<BottomActionBarS
  * - **A count and an action** — a [leading] slot: what the action applies to on the left, the button
  *   at its own width on the right. "3 selected · Move". The slot is given [BottomActionBarStyle.leading]
  *   and [BottomActionBarSize.leadingTextStyle], so a plain `Text` is enough.
+ * - **A step of a flow** — an [onBack]: a back button at the start and the action at its own width at
+ *   the end, with the [leading] slot between them for the step's status. "‹ · Name and type to go on
+ *   · Continue". The back sits by the thumb next to the action it reverses, so a flow's top bar is
+ *   left with leaving it. Neither button stretches: the status takes the room they leave and wraps to
+ *   a second line, then ellipsises, rather than squeezing them.
  * - **Not yet** — `enabled = false` with a [hint]: the button stays where it will be, and the line
  *   under it says what is missing. "Add a name to save". A disabled button with no reason is a
  *   dead end; the hint is the reason.
@@ -208,8 +220,10 @@ public val LocalBottomActionBarSize: ProvidableCompositionLocal<BottomActionBarS
  * @param windowInsets Platform insets the content is padded by, inside the bar's fill. The
  *   horizontal and bottom safe-drawing insets by default, as for a tab bar; pass
  *   `WindowInsets(0, 0, 0, 0)` when something below the bar already clears them.
- * @param leading What goes on the left of the button — usually a count of what the action applies
- *   to. Null runs the button across the bar.
+ * @param leading What goes on the left of the button — a count of what the action applies to, or a
+ *   flow step's status after [onBack]. Null, with no [onBack], runs the button across the bar.
+ * @param onBack Goes to the previous step of a flow, drawn as a back button at the start; the action
+ *   then keeps its own width at the end. Null for none. Read as [ArecaLabels.back].
  */
 @Composable
 public fun BottomActionBar(
@@ -228,6 +242,7 @@ public fun BottomActionBar(
         WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
     ),
     leading: (@Composable () -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -254,7 +269,7 @@ public fun BottomActionBar(
                 )
                 Spacer(Modifier.height(size.hintGap))
             }
-            if (leading == null) {
+            if (leading == null && onBack == null) {
                 Button(
                     text = actionText,
                     onClick = onAction,
@@ -270,14 +285,25 @@ public fun BottomActionBar(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(size.gap),
                 ) {
-                    // Weighted so a long count ellipsises in the room the button leaves rather than
-                    // pushing the button off the edge.
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        CompositionLocalProvider(
-                            LocalContentColor provides style.leading,
-                            LocalTextStyle provides size.leadingTextStyle,
-                            content = leading,
+                    if (onBack != null) {
+                        IconButton(
+                            imageVector = BundledIcons.ChevronLeft,
+                            contentDescription = ArecaTheme.labels.back,
+                            onClick = onBack,
+                            style = IconButtonStyle.soft(ActionColor.Neutral),
+                            size = IconButtonSize.Medium,
                         )
+                    }
+                    // Weighted so a long count or status wraps and ellipsises in the room the buttons
+                    // leave rather than pushing the action off the edge.
+                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (leading != null) {
+                            CompositionLocalProvider(
+                                LocalContentColor provides style.leading,
+                                LocalTextStyle provides size.leadingTextStyle,
+                                content = leading,
+                            )
+                        }
                     }
                     Button(
                         text = actionText,
@@ -299,7 +325,7 @@ public fun BottomActionBar(
                         .semantics { liveRegion = LiveRegionMode.Polite },
                     style = size.hintTextStyle,
                     color = style.hint,
-                    textAlign = if (leading == null) TextAlign.Center else TextAlign.End,
+                    textAlign = if (leading == null && onBack == null) TextAlign.Center else TextAlign.End,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
