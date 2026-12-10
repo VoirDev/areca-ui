@@ -375,7 +375,7 @@ Pass `contentDescription = null` when the icon repeats something already said be
 | `NotificationBadge` | A count, usually overlaid on something else |
 | `IndicatorDot` | A status carried by colour alone: presence, unread |
 | `BadgeSelect` / `LazyBadgeSelect` / `FlowBadgeSelect` | A group of chips that select something: one line, one scrolling line, or wrapping lines |
-| `Chip` | One chip on its own: a toggle announced with its state, a button (`onClick`) — a suggestion — or an applied filter that a press removes, with an optional mark before the label. `ChipStyle` / `ChipSize` (and `LocalChipStyle` / `LocalChipSize`) restyle it |
+| `Chip` | One chip on its own: a toggle announced with its state, a button (`onClick`) — a suggestion — or an applied filter that a press removes, with an optional mark before the label. `ChipStyle` / `ChipSize` (and `LocalChipStyle` / `LocalChipSize`) restyle it; `ChipSize.touchTarget` sets the room a pressable chip reserves, `0.dp` for wrapping chips spaced the same both ways |
 | `Avatar` | A person or entity: an image, initials from `letters`, or an empty shape |
 
 ```kotlin
@@ -584,6 +584,7 @@ its label and its message.
 | `AffixTextField` | A value with a fixed prefix or suffix — a currency sign, a unit |
 | `OtpField` | A one-time code, one character to a cell, with `onComplete` when the last one lands |
 | `SelectField` | A value chosen from a dropdown anchored to the field |
+| `SuggestionField` | Free text with suggestions in a panel floating under it: recent and popular values on focus, matches as you type |
 | `SelectFlowModal` | A choice in a sheet, as tall as its options: a few at their rows' height, many up to the cap, a search over the whole sheet |
 | `FieldRow` | Several parts sharing one border and one status — a dialling code and a number |
 | `TextSegment` / `SelectSegment` | The parts of a `FieldRow`: one typed into, one chosen from a dropdown |
@@ -613,6 +614,13 @@ the focus handle. A field given it draws the error state, announces the label an
 takes focus when the label is tapped. `labelPlacement = FieldLabelPlacement.Inside` draws the label
 inside the box, and works only through the scope. The group decides the status from `error`.
 
+**In view while focused.** A focused field scrolls its whole box into view, with room for a label
+above it and a gap under it, when it takes focus and again once the keyboard settles — so in a
+scrolling page whose padding keeps it above a bottom bar, the field never ends under the bar or the
+keyboard. `FieldRow` does the same for the row, and `FieldGroup` for the whole group — its label,
+the control, whatever its slot draws under the control (preset chips, a choice row) and the message —
+while anything in it holds focus; a field inside a group then reveals nothing of its own.
+
 **Looks.** Fields default to `FieldDefaults.style` and `FieldDefaults.size`, which read
 `LocalFieldStyle` and `LocalFieldSize`. The looks are factories: `outlined()` (the theme's default),
 `filled()`, `soft()`, `solidNeutral()`, `underlined()` and `inline()`, for a field inside a surface
@@ -625,6 +633,44 @@ to `Field` while focused (`bgFocusedRole`). Provide one look for a whole form:
 CompositionLocalProvider(LocalFieldStyle provides FieldStyle.filled()) {
     SignUpForm()
 }
+```
+
+**Suggestion field.** `SuggestionField` is for free text that is usually one of a known set — a
+brand, a model, a store. It opens a panel under the field when the field takes focus, so recent or
+popular values show before anything is typed, and keeps it open while typing. The panel floats over
+the page, so nothing under it moves; it grows to fit more rows but does not shrink while it is open.
+It opens once the keyboard has settled and the page has scrolled the field and a full panel into
+view, and picks its side once: under the field, or above it when under is too short — there it keeps
+the height it opened at, so its top edge stays put. It stops short of the keyboard and of a
+`BaseLayout`'s bars. It fades and grows in from the field, and rows
+fade and slide as the matches change. Matching and fetching are yours: pass the
+`SelectOptionSection`s that fit `value` on every change ("Recent", "Popular"), debounced as your
+source needs, and set `loading` while newer ones come — the current rows stay, with a thin line along
+the panel's top, and placeholders stand in only while there are none. Each label shows the typed
+part in bold and the option equal to the text a tick; with nothing to offer it says "No matches".
+Which rows there are is the `sections` you pass; what a row shows is yours too: `row` draws one
+option and calls `onPick(option)` when pressed — a logo, a count, two lines — and
+`SuggestionFieldDefaults.Row` and `SuggestionFieldDefaults.highlighted` are the stock row and its
+bold match to build on. Keep a custom `row` a lambda that captures nothing, or remember it, so
+unchanged rows are not recomposed.
+`onUseTyped` pins a "Use “Zanussi”" row to the bottom while no option carries the typed text. A
+pick calls `onSuggestionSelect` and closes the panel until the next edit; the keyboard's action
+takes the equal option or the typed text; Escape and a press outside close it; a clear control
+empties the field. Provide the app's `SuggestionFieldLabels` once through
+`LocalSuggestionFieldLabels`. Use `SelectField` when the value must be one of the options.
+
+```kotlin
+var brand by remember { mutableStateOf("") }
+val sections by remember { derivedStateOf { brandSections(brand) } }
+SuggestionField(
+    value = brand,
+    onValueChange = { brand = it },
+    sections = sections,
+    onSuggestionSelect = { brand = it.label },
+    loading = catalogue.loading,
+    onUseTyped = { brand = it },
+    placeholder = { Text("e.g. Bosch") },
+)
 ```
 
 **Select fields.** `SelectField`, `SelectFlowModal` and `SelectSegment` are in

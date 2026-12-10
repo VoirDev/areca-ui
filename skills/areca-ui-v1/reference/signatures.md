@@ -23,7 +23,7 @@ Every foundation symbol is imported from its family's package. Extension composa
 | `….foundation.text` | `Text`, `TextVariant`, `TextColor`, `Heading`, `TextLink`, `TextLinkPrompt`, `textLinkStyles`, `appendTextLink`, `SensitiveText`, `AmountText`, `Amount`, `AmountSymbolPlacement` |
 | `….foundation.icon` | `Icon`, `IconSize`, `LocalIconSize`, `FeaturedIcon`, `FeaturedIconStyle`, `FeaturedIconSize`, `Chevron`, `ChevronDirection` |
 | `….foundation.field` | `TextField`, `PasswordField`, `SearchField`, `AffixTextField`, `OtpField`, `FieldGroup`, `FieldGroupLayout`, `FieldRow`, `TextSegment`, `Field`, `FieldRowScope`, `segmentWidth`, `FieldScope`, `FieldStatus`, `FieldStyle`, `FieldSize`, `FieldDefaults`, `FieldGroupDefaults`, `LocalFieldStyle`, `LocalFieldSize`, `FieldLabelPlacement` |
-| `….foundation.field.select` | `SelectField`, `SelectOption`, `SelectSelectionMode`, `SelectFieldLabels`, `SelectFlowModal`, `SelectOptionSection`, `SelectFlowModalLabels`, `LocalSelectFlowModalLabels`, `SelectFlowModalState`, `rememberSelectFlowModalState`, `SelectFlowModalDefaults`, `SelectSegment` |
+| `….foundation.field.select` | `SelectField`, `SuggestionField`, `SuggestionFieldLabels`, `LocalSuggestionFieldLabels`, `SuggestionFieldDefaults`, `SuggestionRow`, `SelectOption`, `SelectSelectionMode`, `SelectFieldLabels`, `SelectFlowModal`, `SelectOptionSection`, `SelectFlowModalLabels`, `LocalSelectFlowModalLabels`, `SelectFlowModalState`, `rememberSelectFlowModalState`, `SelectFlowModalDefaults`, `SelectSegment` |
 | `….foundation.selection` | `Checkbox`, `Radio`, `Toggle`, `ToggleState`, `BinaryToggleCycle`, `TriStateToggleCycle`, `NumberStepper`, `NumberStepperLabels`, `SlidingSelector`, `SelectorItem`, `SelectorItemScope`, `SelectorMode`, `SelectorLayout`, `SelectorOrientation`, `SelectorThumbKind`, `SelectorEdge`, `SlidingSelectorStyle`, `SlidingSelectorSize`, `Swatch`, `SwatchPicker`, `ColorShade`, `ColorItem` |
 | `….foundation.list` | `List`, `LazyList`, `ListItem`, `NavigationListItem`, `CheckboxListItem`, `RadioListItem`, `ToggleListItem`, `CheckmarkListItem`, `ExpandableListItem`, `ExpandableListItemContainer`, `ListItemColumn`, `ListItemSkeleton`, `ListItemChevron`, `ListItemCheckmark`, `ListItemStyle`, `ListItemSize` |
 | `….foundation.settings` | `Settings`, `Section`, `SettingsRow`, `SettingsToggleRow`, `SettingsSelectRow`, `SettingsTextFieldRow`, `SettingsTextFieldSuffix`, `SettingsOptionRow`, `SettingsBlock`, `SettingsRowIcon`, `SettingsRowTile`, `SettingsRowLink`, `SettingsRowStatus`, `SettingsRowTone`, `SettingsRowSkeleton`, `SettingsDefaults` |
@@ -467,6 +467,32 @@ fun OtpField(value: String, onValueChange: (String) -> Unit, modifier: Modifier 
     keyboardOptions: KeyboardOptions =
         KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), …)
 
+fun <Value> SuggestionField(value: String, onValueChange: (String) -> Unit,
+    sections: List<SelectOptionSection<Value>>, onSuggestionSelect: (SelectOption<Value>) -> Unit,
+    modifier: Modifier = Modifier, loading: Boolean = false, onUseTyped: ((String) -> Unit)? = null,
+    labels: SuggestionFieldLabels = LocalSuggestionFieldLabels.current ?: SuggestionFieldLabels.English,
+    style: FieldStyle = FieldDefaults.style, size: FieldSize = FieldDefaults.size,
+    panelStyle: DropdownPopupStyle = LocalDropdownPopupStyle.current ?: DropdownPopupStyle.Default,
+    maxVisibleRows: Int = 5, field: FieldScope? = null, status: FieldStatus = …, enabled: Boolean = …,
+    placeholder, leading: (@Composable RowScope.() -> Unit)? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+    interactionSource: MutableInteractionSource? = null,
+    row: SuggestionRow<Value> = { option, typed, onPick -> SuggestionFieldDefaults.Row(option, typed, onPick) })
+// Single-line TextField with a clear control; a panel floats under it (above when under is short)
+// from focus until a pick, the IME action, Escape, a press outside or blur — after a pick it stays shut
+// until the next edit or press. It opens once the keyboard settles and the page has scrolled to fit it,
+// picks its side once (above keeps its opening height), never shrinks while open, caps at maxVisibleRows
+// and the room short of the keyboard and BaseLayout's bars, and scrolls its lazy rows past that. Empty sections are skipped; the typed part is
+// bold, the equal option ticked. loading keeps the rows and draws a line along the top; with no rows,
+// placeholders; nothing for typed text: labels.noMatches. onUseTyped pins "Use “…”" to the bottom while
+// no label equals the text. IME action: the equal enabled option, else onUseTyped, then the default.
+// SuggestionFieldLabels(useTyped: (String) -> String, noMatches, loading, clear, expanded, collapsed),
+// .English; LocalSuggestionFieldLabels.
+// typealias SuggestionRow<Value> = @Composable (option, typed: String, onPick: (SelectOption<Value>) -> Unit) -> Unit:
+// the app draws each row (call onPick(option) on press); the panel keys, animates and sizes them. Keep it a
+// non-capturing or remembered lambda so unchanged rows skip. SuggestionFieldDefaults.Row(option, typed, onPick,
+// modifier) is the stock row; SuggestionFieldDefaults.highlighted(label, typed): AnnotatedString its bold match.
+
 fun <Value> SelectField(values: Set<Value>, onChange: (Set<Value>) -> Unit,
     options: List<SelectOption<Value>>, modifier: Modifier = Modifier,
     selectionMode: SelectSelectionMode = SelectSelectionMode.Single,
@@ -807,8 +833,9 @@ fun <T> FlowBadgeSelect(options: List<BadgeOption<T>>, onSelect: (BadgeOption<T>
     itemVerticalAlignment: Alignment.Vertical = Alignment.Top,
     maxItemsInEachRow: Int = Int.MAX_VALUE, maxLines: Int = Int.MAX_VALUE,
     style: BadgeStyle = …, size: BadgeSize = …, shape: Shape = ArecaTheme.shapes.full)
-// Wraps onto further lines. The touch target already spaces the lines; leave the arrangements
-// alone so the gap across matches the gap down.
+// Wraps onto further lines. The touch target already spaces the lines, so the gap down is the
+// touch target less the chip's height. For the same gap both ways, pass
+// `size = BadgeSize.X.copy(touchTarget = 0.dp)` and the same `spacedBy` to both arrangements.
 
 fun <T> LazyBadgeSelect(options: List<BadgeOption<T>>, onSelect: (BadgeOption<T>) -> Unit,
     selected: List<T>, modifier: Modifier = Modifier,
@@ -834,10 +861,12 @@ fun Chip(label: String, modifier: Modifier = Modifier, selected: Boolean = false
 // One chip: in the surface's well (ChipStyle.bg Unspecified), bgSelected (contrast) when chosen.
 // `onSelectedChange`: a toggle (role Checkbox); `onClick` is then ignored. `onClick`: a button — a
 // suggestion. Only `onRemove`: the whole chip removes it, the cross only marks it; `onRemove` with
-// either of the others: the cross is its own touch target. A chip that does nothing when pressed
-// takes no touch-target room. `removeContentDescription` localized ("Remove Food").
+// either of the others: the cross is its own target, inside the chip. A pressable chip reserves
+// `size.touchTarget` (default: the sizing's, 48dp under touch); one that does nothing reserves
+// none. `removeContentDescription` localized ("Remove Food").
 // ChipStyle.default(bg, bgSelected, content, contentSelected, contentDisabled, shape);
-// ChipSize.default(padding, gap, crossSize, textStyle). A set that selects stays
+// ChipSize.default(padding, gap, crossSize, textStyle, touchTarget). Chips in a wrapping FlowRow:
+// `ChipSize.default(touchTarget = 0.dp)` and the same `spacedBy` both ways. A set that selects stays
 // BadgeSelect / FlowBadgeSelect / LazyBadgeSelect.
 ```
 

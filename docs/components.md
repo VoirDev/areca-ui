@@ -44,6 +44,7 @@ with white cards by default (`SurfaceLayout.Grouped`), or a white page with grey
 | Take an amount with a currency or a unit | `AffixTextField` |
 | Take a one-time code | `OtpField` |
 | Take a compound value — a dialling code and a number | `FieldRow` with `SelectSegment` and `TextSegment` |
+| Type a value that is usually one of a known set — a brand, a model, a store — with recent values on focus and matches as you type | `SuggestionField(value, onValueChange, sections, onSuggestionSelect, loading = …, onUseTyped = …)` |
 | Pick from a short list; from a long or searchable one | `SelectField`; `SelectFlowModal` — as tall as its options (theme, language at their rows' height), a search over the whole sheet; grouped under titles, with "add your own", via `sections` and `onCreateOption` |
 | Pick from a scrolling wheel | `WheelPicker` with `WheelPickerColumn`; dates and times are in [datetime](../ui/datetime/README.md) |
 | Filter with chips | `BadgeSelect`, `LazyBadgeSelect` (scrolls) or `FlowBadgeSelect` (wraps) |
@@ -226,6 +227,7 @@ With a title and a row-wide tap target, use the list rows under
 | [`OtpField`](../ui/foundation/README.md#fields) | A one-time code, one character to a cell | `field` | `OtpFieldShowcase` |
 | [`SelectField`](../ui/foundation/README.md#fields) | A value chosen from a dropdown | `field.select` | `SelectFieldShowcase` |
 | [`SelectFlowModal`](../ui/foundation/README.md#fields) | A choice in a sheet, sized to its options — compact for a few, tall with search for many; flat rows on the sheet with a mark, a description and a detail; with `sections`, grouped under titles and an "add your own" row; `headerBottom` puts a line or pill under the title and keeps the stock close. Stock bodies `SelectFlowModalDefaults.List` / `SectionedList`; dropdowns use `MenuList` | `field.select` | `SelectFlowModalShowcase` |
+| [`SuggestionField`](../ui/foundation/README.md#fields) | Free text with suggestions in a floating panel that keeps its size while typing, a loading line over kept rows, a "Use “…”" row, and rows drawn by the app's `row` slot or `SuggestionFieldDefaults.Row` | `field.select` | `SuggestionFieldShowcase` |
 | [`FieldRow`](../ui/foundation/README.md#fields) | Several parts sharing one border and one status | `field` | `FieldRowShowcase` |
 | [`TextSegment`](../ui/foundation/README.md#fields) | A typed part of a `FieldRow` | `field` | `FieldRowShowcase` |
 | [`SelectSegment`](../ui/foundation/README.md#fields) | A dropdown part of a `FieldRow` | `field.select` | `FieldRowShowcase` |

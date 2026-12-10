@@ -595,24 +595,27 @@ public final class dev/voir/areca/foundation/badge/ChipKt {
 public final class dev/voir/areca/foundation/badge/ChipSize {
 	public static final field $stable I
 	public static final field Companion Ldev/voir/areca/foundation/badge/ChipSize$Companion;
-	public synthetic fun <init> (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;FILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;FLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun component2-D9Ej5fM ()F
 	public final fun component3-D9Ej5fM ()F
 	public final fun component4 ()Landroidx/compose/ui/text/TextStyle;
-	public final fun copy-ghNngFA (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;)Ldev/voir/areca/foundation/badge/ChipSize;
-	public static synthetic fun copy-ghNngFA$default (Ldev/voir/areca/foundation/badge/ChipSize;Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;ILjava/lang/Object;)Ldev/voir/areca/foundation/badge/ChipSize;
+	public final fun component5-D9Ej5fM ()F
+	public final fun copy-mUktJCs (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;F)Ldev/voir/areca/foundation/badge/ChipSize;
+	public static synthetic fun copy-mUktJCs$default (Ldev/voir/areca/foundation/badge/ChipSize;Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;FILjava/lang/Object;)Ldev/voir/areca/foundation/badge/ChipSize;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCrossSize-D9Ej5fM ()F
 	public final fun getGap-D9Ej5fM ()F
 	public final fun getPadding ()Landroidx/compose/foundation/layout/PaddingValues;
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
+	public final fun getTouchTarget-D9Ej5fM ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }
 
 public final class dev/voir/areca/foundation/badge/ChipSize$Companion {
-	public final fun default-djqs-MU (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;Landroidx/compose/runtime/Composer;II)Ldev/voir/areca/foundation/badge/ChipSize;
+	public final fun default-LIF02jA (Landroidx/compose/foundation/layout/PaddingValues;FFLandroidx/compose/ui/text/TextStyle;FLandroidx/compose/runtime/Composer;II)Ldev/voir/areca/foundation/badge/ChipSize;
 	public final fun getDefault (Landroidx/compose/runtime/Composer;I)Ldev/voir/areca/foundation/badge/ChipSize;
 }
 
@@ -2187,6 +2190,18 @@ public final class dev/voir/areca/foundation/field/select/ComposableSingletons$S
 	public final fun getLambda$1701670516$foundation ()Lkotlin/jvm/functions/Function5;
 }
 
+public final class dev/voir/areca/foundation/field/select/ComposableSingletons$SuggestionFieldKt {
+	public static final field INSTANCE Ldev/voir/areca/foundation/field/select/ComposableSingletons$SuggestionFieldKt;
+	public fun <init> ()V
+	public final fun getLambda$1614270830$foundation ()Lkotlin/jvm/functions/Function5;
+}
+
+public final class dev/voir/areca/foundation/field/select/ComposableSingletons$SuggestionPanelKt {
+	public static final field INSTANCE Ldev/voir/areca/foundation/field/select/ComposableSingletons$SuggestionPanelKt;
+	public fun <init> ()V
+	public final fun getLambda$-1169511614$foundation ()Lkotlin/jvm/functions/Function3;
+}
+
 public final class dev/voir/areca/foundation/field/select/SelectFieldKt {
 	public static final fun SelectField (Ljava/util/Set;Lkotlin/jvm/functions/Function1;Ljava/util/List;Landroidx/compose/ui/Modifier;Ldev/voir/areca/foundation/field/select/SelectSelectionMode;Ldev/voir/areca/foundation/field/FieldStyle;Ldev/voir/areca/foundation/field/FieldSize;Ldev/voir/areca/foundation/field/FieldScope;Ldev/voir/areca/foundation/field/FieldStatus;ZZZZLdev/voir/areca/foundation/overlay/AnchoredPlacement;Ldev/voir/areca/foundation/overlay/DropdownPopupStyle;Ldev/voir/areca/foundation/overlay/DropdownPopupSize;Ldev/voir/areca/foundation/field/select/SelectFieldLabels;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function4;Lkotlin/jvm/functions/Function5;Landroidx/compose/runtime/Composer;IIII)V
 }
@@ -2331,6 +2346,48 @@ public final class dev/voir/areca/foundation/field/select/SelectSelectionMode : 
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Ldev/voir/areca/foundation/field/select/SelectSelectionMode;
 	public static fun values ()[Ldev/voir/areca/foundation/field/select/SelectSelectionMode;
+}
+
+public final class dev/voir/areca/foundation/field/select/SuggestionFieldDefaults {
+	public static final field $stable I
+	public static final field INSTANCE Ldev/voir/areca/foundation/field/select/SuggestionFieldDefaults;
+	public final fun Row (Ldev/voir/areca/foundation/field/select/SelectOption;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;II)V
+	public final fun highlighted (Ljava/lang/String;Ljava/lang/String;)Landroidx/compose/ui/text/AnnotatedString;
+}
+
+public final class dev/voir/areca/foundation/field/select/SuggestionFieldKt {
+	public static final fun SuggestionField (Ljava/lang/String;Lkotlin/jvm/functions/Function1;Ljava/util/List;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ZLkotlin/jvm/functions/Function1;Ldev/voir/areca/foundation/field/select/SuggestionFieldLabels;Ldev/voir/areca/foundation/field/FieldStyle;Ldev/voir/areca/foundation/field/FieldSize;Ldev/voir/areca/foundation/overlay/DropdownPopupStyle;ILdev/voir/areca/foundation/field/FieldScope;Ldev/voir/areca/foundation/field/FieldStatus;ZLkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function3;Landroidx/compose/foundation/text/KeyboardOptions;Landroidx/compose/foundation/interaction/MutableInteractionSource;Lkotlin/jvm/functions/Function5;Landroidx/compose/runtime/Composer;III)V
+}
+
+public final class dev/voir/areca/foundation/field/select/SuggestionFieldLabels {
+	public static final field $stable I
+	public static final field Companion Ldev/voir/areca/foundation/field/select/SuggestionFieldLabels$Companion;
+	public fun <init> (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Lkotlin/jvm/functions/Function1;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ldev/voir/areca/foundation/field/select/SuggestionFieldLabels;
+	public static synthetic fun copy$default (Ldev/voir/areca/foundation/field/select/SuggestionFieldLabels;Lkotlin/jvm/functions/Function1;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Ldev/voir/areca/foundation/field/select/SuggestionFieldLabels;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClear ()Ljava/lang/String;
+	public final fun getCollapsed ()Ljava/lang/String;
+	public final fun getExpanded ()Ljava/lang/String;
+	public final fun getLoading ()Ljava/lang/String;
+	public final fun getNoMatches ()Ljava/lang/String;
+	public final fun getUseTyped ()Lkotlin/jvm/functions/Function1;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/voir/areca/foundation/field/select/SuggestionFieldLabels$Companion {
+	public final fun getEnglish ()Ldev/voir/areca/foundation/field/select/SuggestionFieldLabels;
+}
+
+public final class dev/voir/areca/foundation/field/select/SuggestionFieldLabelsKt {
+	public static final fun getLocalSuggestionFieldLabels ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }
 
 public final class dev/voir/areca/foundation/icon/ChevronDirection : java/lang/Enum {

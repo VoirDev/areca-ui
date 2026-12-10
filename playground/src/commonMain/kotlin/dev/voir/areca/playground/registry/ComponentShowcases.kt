@@ -22,6 +22,7 @@ import dev.voir.areca.playground.foundation.field.FieldRowShowcase
 import dev.voir.areca.playground.foundation.field.OtpFieldShowcase
 import dev.voir.areca.playground.foundation.field.SelectFieldShowcase
 import dev.voir.areca.playground.foundation.field.SelectFlowModalShowcase
+import dev.voir.areca.playground.foundation.field.SuggestionFieldShowcase
 import dev.voir.areca.playground.foundation.field.TextFieldShowcase
 import dev.voir.areca.playground.foundation.icon.ChevronShowcase
 import dev.voir.areca.playground.foundation.icon.FeaturedIconShowcase
@@ -139,6 +140,15 @@ internal val ComponentShowcases: List<ShowcaseEntry> = listOf(
         summary = "Field that opens a dropdown of options, choosing one value or several.",
         keywords = listOf("dropdown", "picker", "combobox", "options", "form"),
         content = { SelectFieldShowcase() },
+    ),
+    ShowcaseEntry(
+        id = "foundation/suggestion-field",
+        group = ShowcaseGroup.Components,
+        section = ShowcaseSection.Inputs,
+        title = "Suggestion field",
+        summary = "Free text with recent and matching values in a panel floating under it.",
+        keywords = listOf("typeahead", "autocomplete", "combobox", "suggestions", "brand"),
+        content = { SuggestionFieldShowcase() },
     ),
     ShowcaseEntry(
         id = "foundation/select-flow-modal",

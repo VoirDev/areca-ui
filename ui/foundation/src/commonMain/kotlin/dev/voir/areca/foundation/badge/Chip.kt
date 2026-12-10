@@ -32,6 +32,7 @@ import dev.voir.areca.foundation.text.Text
 import dev.voir.areca.icon.BundledIcons
 import dev.voir.areca.icon.XClose
 import dev.voir.areca.indication.TouchIndication
+import dev.voir.areca.modifier.MinimumTouchTarget
 import dev.voir.areca.modifier.clickCursor
 import dev.voir.areca.modifier.minimumTouchTarget
 import dev.voir.areca.modifier.thenIf
@@ -93,6 +94,11 @@ public data class ChipStyle(
  * @property gap Space between the leading mark, the label and the cross.
  * @property crossSize Size of the remove cross's glyph.
  * @property textStyle Type of the label.
+ * @property touchTarget Smallest width and height a pressable chip reserves in layout, centred on
+ *   its drawn capsule. [ChipSize.default] reserves the sizing's touch target
+ *   ([dev.voir.areca.theme.ArecaSizing.touchTarget]): 48dp under touch, none under a pointer.
+ *   `0.dp` reserves nothing, for chips that wrap onto several lines with the same gap down as across;
+ *   a finger still hits a chip a little beyond its edge where no neighbour claims the touch.
  */
 @Immutable
 public data class ChipSize(
@@ -100,6 +106,7 @@ public data class ChipSize(
     public val gap: Dp,
     public val crossSize: Dp,
     public val textStyle: TextStyle,
+    public val touchTarget: Dp = MinimumTouchTarget,
 ) {
     /** The theme's default [ChipSize], and [default] for building a variation on it. */
     public companion object {
@@ -115,6 +122,7 @@ public data class ChipSize(
          * @param gap Space between the parts.
          * @param crossSize Size of the remove cross's glyph.
          * @param textStyle Type of the label.
+         * @param touchTarget Smallest width and height a pressable chip reserves in layout.
          * @return The size.
          */
         @Composable
@@ -126,7 +134,8 @@ public data class ChipSize(
             gap: Dp = ArecaTheme.spacing.sm,
             crossSize: Dp = ArecaTheme.spacing.xl,
             textStyle: TextStyle = ArecaTheme.typography.labelMedium,
-        ): ChipSize = ChipSize(padding, gap, crossSize, textStyle)
+            touchTarget: Dp = ArecaTheme.sizing.touchTarget,
+        ): ChipSize = ChipSize(padding, gap, crossSize, textStyle, touchTarget)
     }
 }
 
@@ -197,7 +206,7 @@ public fun Chip(
         Row(
             modifier = modifier
                 // A chip that does nothing when pressed takes no more room than it draws.
-                .thenIf(toggle != null || press != null || removeOnPress != null) { minimumTouchTarget() }
+                .thenIf(toggle != null || press != null || removeOnPress != null) { minimumTouchTarget(size.touchTarget) }
                 .background(bg, shape)
                 .thenIf(toggle != null) {
                     toggleable(
@@ -227,10 +236,12 @@ public fun Chip(
             Text(label, maxLines = 1)
             if (onRemove != null) {
                 val ownTarget = removeOnPress == null
+                // The cross reserves no room of its own: the room would grow the capsule around
+                // it. A finger still hits it a little beyond its glyph, inside the chip.
                 Box(
                     modifier = Modifier
                         .thenIf(ownTarget) {
-                            minimumTouchTarget()
+                            Modifier
                                 .clickable(
                                     enabled = enabled,
                                     role = Role.Button,

@@ -206,7 +206,13 @@ CompositionLocalProvider(
   `FieldStyle.bgRole` / `bgFocusedRole` name the role (`SurfaceRole.Field` for `outlined()`,
   `Well` for `filled()`, `soft()`, `solidNeutral()`). Fields
   read `LocalFieldStyle` / `LocalFieldSize` through `FieldDefaults`; provide one look for a whole
-  form. Settings lists read `LocalSettingsStyles` / `LocalSettingsSizes` (`null` unless provided):
+  form. A focused field (and `FieldRow`) scrolls its whole box, a label's room above and a gap
+  below into view, again once the keyboard settles; in a `FieldGroup` the whole group comes into
+  view instead, with chips its slot draws under the field and its message. Put chips that belong to
+  a field inside its `FieldGroup` slot, not after the group. Put `BaseLayout`'s padding on the
+  scrolling container (`Modifier.padding(padding).verticalScroll(…)`) so that view ends above the
+  bar, and never add your own bring-into-view for fields.
+  Settings lists read `LocalSettingsStyles` / `LocalSettingsSizes` (`null` unless provided):
   provide `SettingsDefaults.styles(…)` and `SettingsDefaults.sizes(…)` there once for the app's
   section ground, corner and gap, and pass `styles` to one `Settings` only where it differs. `LocalNoticeStyle`, `LocalConfirmSheetStyle` and
   `LocalConfirmSheetSize` stay `null` unless provided: a notice follows its tone, and a confirm
@@ -510,6 +516,7 @@ Every foundation family, by intent. Signatures, overloads and packages:
 | Password and its rules; search; amount with unit | `PasswordField` + `RequirementList`; `SearchField`; `AffixTextField` |
 | One-time code; compound input | `OtpField`; `FieldRow { SelectSegment(…); TextSegment(…) }` |
 | A custom control drawn as a field; label and message around it without wiring | `Field(onClick = …) { … }`; `FieldGroupLayout` (prefer `FieldGroup`) |
+| Free text usually from a known set (brand, model, store): recent or popular on focus, matches as you type | `SuggestionField(value, onValueChange, sections = listOf(SelectOptionSection(…)), onSuggestionSelect, loading = …, onUseTyped = …)` — a floating panel that never shrinks while open; matching, debouncing and fetching are the app's (sections derived off the keystroke path, option instances kept); the rows' content too via `row = { option, typed, onPick -> … }` (stock `SuggestionFieldDefaults.Row`); `LocalSuggestionFieldLabels` once |
 | Pick from a short list in a form; in a sheet (theme, language — compact; currency, bank — tall with search); grouped ("Yours", "Popular", "All" by letter) with "add your own" | `SelectField` (a custom dropdown `content` draws `SelectFlowModalDefaults.MenuList`); `SelectFlowModal(controller, title, values, options)` (`onQueryChange` + `searchPlaceholder` for search, `headerBottom` for a line under the title); `SelectFlowModal(sections = listOf(SelectOptionSection(…)), onCreateOption = …)` |
 | One toggle chip; applied filters with a cross | `Chip(label, selected, onSelectedChange)`; `Chip(label, onRemove = …, removeContentDescription = …, leading = { … })` |
 | Plan picker, paywall, options shown as cards | `ChoiceCard(selected, onClick, badge = …, trailing = …) { … }` in a `Column(Modifier.selectableGroup())`; `mode = ChoiceCardMode.Multiple` for several; `BottomActionBar` to commit |
