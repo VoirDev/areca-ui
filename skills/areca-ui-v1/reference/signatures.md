@@ -1185,7 +1185,7 @@ fun BottomActionBar(actionText: String, onAction: () -> Unit, modifier: Modifier
     size: BottomActionBarSize = LocalBottomActionBarSize.current ?: BottomActionBarSize.Default,
     showDivider: Boolean = true,
     windowInsets: WindowInsets = WindowInsets.safeDrawing.only(Horizontal + Bottom),
-    leading: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null)
+    onBack: (() -> Unit)? = null, leading: (@Composable () -> Unit)? = null)
 // A screen's primary action as BaseLayout's `bottomBar`: opaque ArecaTheme.surfaces.bar, hairline above, clears
 // the navigation bar and keyboard (insets default as TabBar's — keep the bottom insets out of
 // BaseLayout's contentWindowInsets, or they count twice). No `leading`: a full-width solid brand button. `leading`: a
@@ -1785,7 +1785,10 @@ fun DropdownPopup(state: DropdownPopupState, onDismissRequest: () -> Unit,
 // DropdownPopupState: isOpen, show(), dismiss(), toggle(), anchorState.
 fun Modifier.anchored(state: AnchoredState): Modifier // on the trigger: state.anchorState
 // AnchoredPlacement.BelowStart (default) | BelowCenter | BelowEnd | AboveStart | AboveCenter |
-// AboveEnd; it flips to the other side when it would run off screen.
+// AboveEnd; it flips to the other side before it would come closer to the top or bottom than
+// size.screenMargin (the screen gutter by default), keeps that margin clear of every window edge and
+// is never wider than the window less it twice. DropdownPopupSize.default(offsetX, offsetY, width,
+// maxHeight, borderWidth, screenMargin); never nudge a dropdown off an edge with an offset.
 // It grows in (fade and scale, motion.fast) from the corner touching its anchor, on the side it
 // opened on, and shrinks back into it on close, staying composed until the exit ends; none with
 // motion.reduceMotion. Call it unconditionally, like a sheet, or it cannot animate out.

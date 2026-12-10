@@ -21,6 +21,55 @@ All notable changes to the Areca libraries. The format follows
   start, the action at its own width at the end, and the `leading` slot between them for the step's
   status, which wraps and ellipsises before either button gives way.
 
+### Fixed
+
+- `foundation`: a `DropdownPopup`, and every menu card and tooltip drawn with it, no longer sticks to
+  the window's edge. It keeps `DropdownPopupSize.screenMargin` clear on every side — the screen
+  gutter by default, so a menu from a bar's ⋯ lines up with the page's content — is never wider than
+  the window less that margin twice, and opens on the other side of its trigger before it would come
+  closer to the top or bottom edge. A tooltip keeps 8dp. `DropdownPopupSize` gains `screenMargin`.
+- `foundation`: a dropdown's shadow no longer snaps on after it fades in. On Android a shadow
+  inside a fading layer is not drawn; the card now turns opaque halfway through its motion and only
+  then does its shadow rise, in reverse as it closes.
+- `foundation`: a `Chip`'s remove cross no longer grows the chip. It reserved a 48dp target inside
+  the capsule, drawing a 28dp chip 60dp tall beside a toggle or a press; a finger still hits it a
+  little beyond its glyph.
+- `foundation`: a focused field scrolls fully into view — its box, the room for a label above it
+  and a gap under it — when it takes focus and again once the keyboard settles, so a bottom bar or
+  the keyboard no longer covers its lower part. `Field`, every field drawn on it and `FieldRow`
+  do this without app code; before, only the line with the cursor was kept in view, flush against
+  the bar.
+- `foundation`: a `FieldGroup` scrolls into view whole while anything in it holds focus — its label,
+  the control, what its slot draws under the control and its message — so chips under a field no
+  longer stay under a bottom bar or the keyboard. A field inside the group reveals nothing of its own.
+- `keyboard`: a key press vibrates on iOS. Keys asked for `HapticFeedbackType.KeyboardTap`, which
+  Compose plays nothing for on iOS; there they now ask for `HapticFeedbackType.VirtualKey`, a light
+  tap. Android keeps the keyboard tap.
+- `keyboard`: on iOS the first key press no longer holds the screen. Compose plays a key's tap with
+  a feedback generator it never prepares, so the first tap readied the haptics on the spot, which
+  run from Xcode held the main thread for about two seconds. The first keyboard shown in a run now
+  prepares a light impact after its first frame.
+
+### Changed
+
+- `foundation`: `ChipSize.touchTarget` sets the room a pressable `Chip` reserves around itself, as
+  `BadgeSize.touchTarget` does for a badge. `ChipSize.default` reserves the sizing's touch target —
+  48dp under touch, none under a pointer, where a chip reserved 48dp under both before. Pass
+  `touchTarget = 0.dp` for chips that wrap onto several lines with the same gap down as across.
+- `foundation`: `ChipSize`, `DropdownPopupSize` and `BottomActionBar` take new parameters with
+  defaults; `BottomActionBar`'s `leading` stays last, so a trailing lambda still fills it. Calls
+  compile unchanged; code compiled against an earlier version must be rebuilt.
+- `foundation`: the `DropdownPopupSize` constructor takes `screenMargin`; see Migrating.
+
+### Migrating
+
+- A `DropdownPopupSize(…)` built with its constructor passes `screenMargin`, or is built with
+  `DropdownPopupSize.default(…)`, which keeps the screen gutter.
+
+## 1.2.0 - 2026-11-27
+
+### Added
+
 - `foundation`: `AdaptiveMenu(state, groups = …)` draws actions in groups, one full-width hairline
   between groups and none inside one, with destructive actions moved to a last group in the danger
   ink. `presentation` picks its form on every window: `AdaptiveMenuPresentation.Dropdown`, the
@@ -80,32 +129,6 @@ All notable changes to the Areca libraries. The format follows
 
 ### Fixed
 
-- `foundation`: a `DropdownPopup`, and every menu card and tooltip drawn with it, no longer sticks to
-  the window's edge. It keeps `DropdownPopupSize.screenMargin` clear on every side — the screen
-  gutter by default, so a menu from a bar's ⋯ lines up with the page's content — is never wider than
-  the window less that margin twice, and opens on the other side of its trigger before it would come
-  closer to the top or bottom edge. A tooltip keeps 8dp. `DropdownPopupSize` gains `screenMargin`.
-- `foundation`: a dropdown's shadow no longer snaps on after it fades in. On Android a shadow
-  inside a fading layer is not drawn; the card now turns opaque halfway through its motion and only
-  then does its shadow rise, in reverse as it closes.
-- `foundation`: a `Chip`'s remove cross no longer grows the chip. It reserved a 48dp target inside
-  the capsule, drawing a 28dp chip 60dp tall beside a toggle or a press; a finger still hits it a
-  little beyond its glyph.
-- `foundation`: a focused field scrolls fully into view — its box, the room for a label above it
-  and a gap under it — when it takes focus and again once the keyboard settles, so a bottom bar or
-  the keyboard no longer covers its lower part. `Field`, every field drawn on it and `FieldRow`
-  do this without app code; before, only the line with the cursor was kept in view, flush against
-  the bar.
-- `foundation`: a `FieldGroup` scrolls into view whole while anything in it holds focus — its label,
-  the control, what its slot draws under the control and its message — so chips under a field no
-  longer stay under a bottom bar or the keyboard. A field inside the group reveals nothing of its own.
-- `keyboard`: a key press vibrates on iOS. Keys asked for `HapticFeedbackType.KeyboardTap`, which
-  Compose plays nothing for on iOS; there they now ask for `HapticFeedbackType.VirtualKey`, a light
-  tap. Android keeps the keyboard tap.
-- `keyboard`: on iOS the first key press no longer holds the screen. Compose plays a key's tap with
-  a feedback generator it never prepares, so the first tap readied the haptics on the spot, which
-  run from Xcode held the main thread for about two seconds. The first keyboard shown in a run now
-  prepares a light impact after its first frame.
 - `foundation`: a `Section` takes the screen gutter of the place it is drawn. Section sizes built
   once at the theme's root — an app's `LocalSettingsSizes` in its component defaults — kept the
   window's gutter, so a section in a narrower pane (a `ContentColumn` on a tablet) sat 8dp further in
@@ -121,10 +144,6 @@ All notable changes to the Areca libraries. The format follows
 
 ### Changed
 
-- `foundation`: `ChipSize.touchTarget` sets the room a pressable `Chip` reserves around itself, as
-  `BadgeSize.touchTarget` does for a badge. `ChipSize.default` reserves the sizing's touch target —
-  48dp under touch, none under a pointer, where a chip reserved 48dp under both before. Pass
-  `touchTarget = 0.dp` for chips that wrap onto several lines with the same gap down as across.
 - `foundation`: every `FlowModal` stops at `AdaptiveDefaults.ReadableWidth` (640dp), centred on the
   bottom edge of a wider window: `FlowModalSize.maxWidth` and `FlowModalSize.default(maxWidth = …)`
   default to it instead of `Dp.Unspecified`. `ConfirmSheet`, `SelectFlowModal` and `AdaptiveMenu`'s

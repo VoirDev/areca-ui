@@ -220,10 +220,10 @@ public val LocalBottomActionBarSize: ProvidableCompositionLocal<BottomActionBarS
  * @param windowInsets Platform insets the content is padded by, inside the bar's fill. The
  *   horizontal and bottom safe-drawing insets by default, as for a tab bar; pass
  *   `WindowInsets(0, 0, 0, 0)` when something below the bar already clears them.
- * @param leading What goes on the left of the button — a count of what the action applies to, or a
- *   flow step's status after [onBack]. Null, with no [onBack], runs the button across the bar.
  * @param onBack Goes to the previous step of a flow, drawn as a back button at the start; the action
  *   then keeps its own width at the end. Null for none. Read as [ArecaLabels.back].
+ * @param leading What goes on the left of the button — a count of what the action applies to, or a
+ *   flow step's status after [onBack]. Null, with no [onBack], runs the button across the bar.
  */
 @Composable
 public fun BottomActionBar(
@@ -241,8 +241,8 @@ public fun BottomActionBar(
     windowInsets: WindowInsets = WindowInsets.safeDrawing.only(
         WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
     ),
-    leading: (@Composable () -> Unit)? = null,
     onBack: (() -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier

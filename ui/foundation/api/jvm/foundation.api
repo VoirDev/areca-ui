@@ -2518,7 +2518,7 @@ public final class dev/voir/areca/foundation/layout/BaseLayoutKt {
 }
 
 public final class dev/voir/areca/foundation/layout/BottomActionBarKt {
-	public static final fun BottomActionBar (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;ZLdev/voir/areca/foundation/layout/BottomActionBarStyle;Ldev/voir/areca/foundation/layout/BottomActionBarSize;ZLandroidx/compose/foundation/layout/WindowInsets;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function0;Landroidx/compose/runtime/Composer;III)V
+	public static final fun BottomActionBar (Ljava/lang/String;Lkotlin/jvm/functions/Function0;Landroidx/compose/ui/Modifier;ZZLjava/lang/String;Ljava/lang/String;ZLdev/voir/areca/foundation/layout/BottomActionBarStyle;Ldev/voir/areca/foundation/layout/BottomActionBarSize;ZLandroidx/compose/foundation/layout/WindowInsets;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function2;Landroidx/compose/runtime/Composer;III)V
 	public static final fun getLocalBottomActionBarSize ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 	public static final fun getLocalBottomActionBarStyle ()Landroidx/compose/runtime/ProvidableCompositionLocal;
 }

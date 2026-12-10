@@ -648,8 +648,8 @@ fade and slide as the matches change. Matching and fetching are yours: pass the
 source needs, and set `loading` while newer ones come — the current rows stay, with a thin line along
 the panel's top, and placeholders stand in only while there are none. Each label shows the typed
 part in bold and the option equal to the text a tick; with nothing to offer it says "No matches".
-Which rows there are is the `sections` you pass; what a row shows is yours too: `row` draws one
-option and calls `onPick(option)` when pressed — a logo, a count, two lines — and
+Which rows there are is the `sections` you pass; what a row shows is yours too: `row`, a
+`SuggestionRow`, draws one option and calls `onPick(option)` when pressed — a logo, a count, two lines — and
 `SuggestionFieldDefaults.Row` and `SuggestionFieldDefaults.highlighted` are the stock row and its
 bold match to build on. Keep a custom `row` a lambda that captures nothing, or remember it, so
 unchanged rows are not recomposed.
