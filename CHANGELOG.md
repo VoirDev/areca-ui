@@ -80,6 +80,14 @@ All notable changes to the Areca libraries. The format follows
 
 ### Fixed
 
+- `foundation`: a `DropdownPopup`, and every menu card and tooltip drawn with it, no longer sticks to
+  the window's edge. It keeps `DropdownPopupSize.screenMargin` clear on every side — the screen
+  gutter by default, so a menu from a bar's ⋯ lines up with the page's content — is never wider than
+  the window less that margin twice, and opens on the other side of its trigger before it would come
+  closer to the top or bottom edge. A tooltip keeps 8dp. `DropdownPopupSize` gains `screenMargin`.
+- `foundation`: a dropdown's shadow no longer snaps on after it fades in. On Android a shadow
+  inside a fading layer is not drawn; the card now turns opaque halfway through its motion and only
+  then does its shadow rise, in reverse as it closes.
 - `foundation`: a `Chip`'s remove cross no longer grows the chip. It reserved a 48dp target inside
   the capsule, drawing a 28dp chip 60dp tall beside a toggle or a press; a finger still hits it a
   little beyond its glyph.

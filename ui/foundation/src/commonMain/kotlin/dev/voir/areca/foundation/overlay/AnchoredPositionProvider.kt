@@ -115,6 +115,8 @@ public fun Modifier.anchored(state: AnchoredState): Modifier = onGloballyPositio
  * @property flipWhenClipped Whether to try the opposite side when the preferred one does not fit.
  *   A dropdown near the bottom of the window then opens upward instead of being squashed against the
  *   edge, overlapping its own trigger. Pass `false` to pin the placement and clamp instead.
+ * @property edgeMargin Least room, in pixels, kept between the popup and every edge of the window,
+ *   so it never touches one; a popup wider or taller than the window allows is centred on that axis.
  * @property onPlaced Called on each positioning with the placement used — the preferred one or its
  *   flip — and the layout direction, so the surface can grow from the corner that touches its
  *   anchor. Called during layout: write only state that is read in a later phase.
@@ -125,6 +127,7 @@ internal class AnchoredPositionProvider(
     private val offsetX: Int,
     private val offsetY: Int,
     private val flipWhenClipped: Boolean = true,
+    private val edgeMargin: Int = 0,
     private val onPlaced: ((AnchoredPlacement, LayoutDirection) -> Unit)? = null,
 ) : PopupPositionProvider {
 
@@ -161,12 +164,25 @@ internal class AnchoredPositionProvider(
         )
         val y = verticalPositionFor(resolved, anchor, popupContentSize) + offsetY
 
-        // Clamped even after flipping: a surface taller than the window fits nowhere, and pinning it
-        // to the top edge at least keeps its first rows readable.
+        // Clamped even after flipping, and kept off the window's edges by the margin.
         return IntOffset(
-            x = x.coerceIn(0, max(0, windowSize.width - popupContentSize.width)),
-            y = y.coerceIn(0, max(0, windowSize.height - popupContentSize.height)),
+            x = keepInside(x, popupContentSize.width, windowSize.width),
+            y = keepInside(y, popupContentSize.height, windowSize.height),
         )
+    }
+
+    /**
+     * Moves one edge of the popup so the popup sits at least [edgeMargin] inside the window along one
+     * axis; a popup with no room for both margins is centred.
+     *
+     * @param start The popup's start on the axis, as placed.
+     * @param length The popup's length on the axis.
+     * @param window The window's length on the axis.
+     * @return The start kept inside.
+     */
+    private fun keepInside(start: Int, length: Int, window: Int): Int {
+        val last = window - length - edgeMargin
+        return if (last < edgeMargin) max(0, (window - length) / 2) else start.coerceIn(edgeMargin, last)
     }
 
     /**
@@ -186,13 +202,13 @@ internal class AnchoredPositionProvider(
         popupContentSize: IntSize,
     ): AnchoredPlacement {
         val preferredTop = verticalPositionFor(placement, anchor, popupContentSize) + offsetY
-        val fits = preferredTop >= 0 && preferredTop + popupContentSize.height <= windowSize.height
+        val fits = preferredTop >= edgeMargin && preferredTop + popupContentSize.height <= windowSize.height - edgeMargin
         if (fits) return placement
 
         val flipped = placement.flipped
         val flippedTop = verticalPositionFor(flipped, anchor, popupContentSize) + offsetY
         val flippedFits =
-            flippedTop >= 0 && flippedTop + popupContentSize.height <= windowSize.height
+            flippedTop >= edgeMargin && flippedTop + popupContentSize.height <= windowSize.height - edgeMargin
 
         return if (flippedFits) flipped else placement
     }

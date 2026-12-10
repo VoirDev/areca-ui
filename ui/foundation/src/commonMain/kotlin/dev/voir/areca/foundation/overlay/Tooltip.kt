@@ -1,5 +1,6 @@
 package dev.voir.areca.foundation.overlay
 
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -164,8 +165,9 @@ internal fun Modifier.tooltipTrigger(state: PointerTooltipState?): Modifier {
 internal fun TooltipPopup(state: PointerTooltipState, text: String, placement: AnchoredPlacement) {
     if (!state.visible) return
     val anchorBounds = state.anchor.anchorBoundsInWindow ?: return
-    val provider = remember(anchorBounds, placement) {
-        AnchoredPositionProvider(anchorBounds = anchorBounds, placement = placement, offsetX = 0, offsetY = 0)
+    val margin = with(LocalDensity.current) { ArecaTheme.spacing.md.roundToPx() }
+    val provider = remember(anchorBounds, placement, margin) {
+        AnchoredPositionProvider(anchorBounds = anchorBounds, placement = placement, offsetX = 0, offsetY = 0, edgeMargin = margin)
     }
     Popup(popupPositionProvider = provider, properties = PopupProperties(focusable = false)) {
         val alpha = remember { Animatable(0f) }
