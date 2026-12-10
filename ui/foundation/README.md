@@ -1066,7 +1066,9 @@ bar, with a `FlowModalSecondaryAction` in `leading` taking its share. `showDivid
 the hairline above the buttons.
 
 A `DropdownPopup` positions itself against the control marked with `Modifier.anchored`, and flips to
-the other side when it would run off screen. It grows in with a short fade and scale from the corner
+the other side when it would run off screen. It never touches the window's edges: it keeps
+`DropdownPopupSize.screenMargin` (the screen gutter by default — 16dp compact, wider on wider
+windows) clear on every side, and is never wider than the window less that margin twice. It grows in with a short fade and scale from the corner
 that touches the control, and shrinks back into it when it closes — at once under
 `ArecaMotion(reduceMotion = true)` — so compose it unconditionally and let `isOpen` drive it:
 

@@ -4941,7 +4941,7 @@ final class dev.voir.areca.foundation.overlay/ConfirmationDialogStyle { // dev.v
 }
 
 final class dev.voir.areca.foundation.overlay/DropdownPopupSize { // dev.voir.areca.foundation.overlay/DropdownPopupSize|null[0]
-    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, dev.voir.areca.foundation.overlay/DropdownWidth, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp) // dev.voir.areca.foundation.overlay/DropdownPopupSize.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;dev.voir.areca.foundation.overlay.DropdownWidth;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+    constructor <init>(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, dev.voir.areca.foundation.overlay/DropdownWidth, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp) // dev.voir.areca.foundation.overlay/DropdownPopupSize.<init>|<init>(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;dev.voir.areca.foundation.overlay.DropdownWidth;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
 
     final val borderWidth // dev.voir.areca.foundation.overlay/DropdownPopupSize.borderWidth|{}borderWidth[0]
         final fun <get-borderWidth>(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.borderWidth.<get-borderWidth>|<get-borderWidth>(){}[0]
@@ -4951,6 +4951,8 @@ final class dev.voir.areca.foundation.overlay/DropdownPopupSize { // dev.voir.ar
         final fun <get-offsetX>(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.offsetX.<get-offsetX>|<get-offsetX>(){}[0]
     final val offsetY // dev.voir.areca.foundation.overlay/DropdownPopupSize.offsetY|{}offsetY[0]
         final fun <get-offsetY>(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.offsetY.<get-offsetY>|<get-offsetY>(){}[0]
+    final val screenMargin // dev.voir.areca.foundation.overlay/DropdownPopupSize.screenMargin|{}screenMargin[0]
+        final fun <get-screenMargin>(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.screenMargin.<get-screenMargin>|<get-screenMargin>(){}[0]
     final val width // dev.voir.areca.foundation.overlay/DropdownPopupSize.width|{}width[0]
         final fun <get-width>(): dev.voir.areca.foundation.overlay/DropdownWidth // dev.voir.areca.foundation.overlay/DropdownPopupSize.width.<get-width>|<get-width>(){}[0]
 
@@ -4959,7 +4961,8 @@ final class dev.voir.areca.foundation.overlay/DropdownPopupSize { // dev.voir.ar
     final fun component3(): dev.voir.areca.foundation.overlay/DropdownWidth // dev.voir.areca.foundation.overlay/DropdownPopupSize.component3|component3(){}[0]
     final fun component4(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.component4|component4(){}[0]
     final fun component5(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.component5|component5(){}[0]
-    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., dev.voir.areca.foundation.overlay/DropdownWidth = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ...): dev.voir.areca.foundation.overlay/DropdownPopupSize // dev.voir.areca.foundation.overlay/DropdownPopupSize.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;dev.voir.areca.foundation.overlay.DropdownWidth;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+    final fun component6(): androidx.compose.ui.unit/Dp // dev.voir.areca.foundation.overlay/DropdownPopupSize.component6|component6(){}[0]
+    final fun copy(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., dev.voir.areca.foundation.overlay/DropdownWidth = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ...): dev.voir.areca.foundation.overlay/DropdownPopupSize // dev.voir.areca.foundation.overlay/DropdownPopupSize.copy|copy(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;dev.voir.areca.foundation.overlay.DropdownWidth;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.voir.areca.foundation.overlay/DropdownPopupSize.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.voir.areca.foundation.overlay/DropdownPopupSize.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // dev.voir.areca.foundation.overlay/DropdownPopupSize.toString|toString(){}[0]
@@ -4970,7 +4973,7 @@ final class dev.voir.areca.foundation.overlay/DropdownPopupSize { // dev.voir.ar
         final val Wide // dev.voir.areca.foundation.overlay/DropdownPopupSize.Companion.Wide|{}Wide[0]
             final fun <get-Wide>(androidx.compose.runtime/Composer?, kotlin/Int): dev.voir.areca.foundation.overlay/DropdownPopupSize // dev.voir.areca.foundation.overlay/DropdownPopupSize.Companion.Wide.<get-Wide>|<get-Wide>(androidx.compose.runtime.Composer?;kotlin.Int){}[0]
 
-        final fun default(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, dev.voir.areca.foundation.overlay/DropdownWidth?, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): dev.voir.areca.foundation.overlay/DropdownPopupSize // dev.voir.areca.foundation.overlay/DropdownPopupSize.Companion.default|default(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;dev.voir.areca.foundation.overlay.DropdownWidth?;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
+        final fun default(androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, dev.voir.areca.foundation.overlay/DropdownWidth?, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.ui.unit/Dp, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int): dev.voir.areca.foundation.overlay/DropdownPopupSize // dev.voir.areca.foundation.overlay/DropdownPopupSize.Companion.default|default(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;dev.voir.areca.foundation.overlay.DropdownWidth?;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int){}[0]
     }
 }
 

@@ -1,5 +1,7 @@
 package dev.voir.areca.foundation.overlay
 
+import dev.voir.areca.theme.horizontalGutter
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.rememberTransition
@@ -22,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -139,6 +140,8 @@ public data class DropdownPopupStyle(
  * @property width How wide the surface makes itself.
  * @property maxHeight Tallest the surface grows; the content must scroll to reach anything past it.
  * @property borderWidth Width of the surface's border.
+ * @property screenMargin Least room kept between the surface and every edge of the window, so a
+ *   dropdown never touches one; it is also never wider than the window less this on each side.
  */
 @Immutable
 public data class DropdownPopupSize(
@@ -147,6 +150,7 @@ public data class DropdownPopupSize(
     public val width: DropdownWidth,
     public val maxHeight: Dp,
     public val borderWidth: Dp,
+    public val screenMargin: Dp,
 ) {
     /** Named [DropdownPopupSize] steps, and [default] for building a variation on them. */
     public companion object {
@@ -172,6 +176,8 @@ public data class DropdownPopupSize(
          * @param width How wide the surface makes itself.
          * @param maxHeight Tallest the surface grows.
          * @param borderWidth Width of the surface's border.
+         * @param screenMargin Least room kept between the surface and every edge of the window:
+         *   the screen gutter by default, so a dropdown lines up with the page's content.
          * @return Size built from the supplied metrics.
          */
         @Composable
@@ -181,12 +187,14 @@ public data class DropdownPopupSize(
             width: DropdownWidth = DropdownWidth.MatchAnchorWithMin(min = DefaultMinWidth),
             maxHeight: Dp = DefaultMaxHeight,
             borderWidth: Dp = DefaultBorderWidth,
+            screenMargin: Dp = horizontalGutter,
         ): DropdownPopupSize = DropdownPopupSize(
             offsetX = offsetX,
             offsetY = offsetY,
             width = width,
             maxHeight = maxHeight,
             borderWidth = borderWidth,
+            screenMargin = screenMargin,
         )
     }
 }
@@ -312,17 +320,21 @@ public fun DropdownPopup(
     val density = LocalDensity.current
     val offsetXPx = with(density) { size.offsetX.roundToPx() }
     val offsetYPx = with(density) { size.offsetY.roundToPx() }
+    val marginPx = with(density) { size.screenMargin.roundToPx() }
+    // Taken outside the popup: inside it a platform popup window reports its own size.
+    val windowWidth = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
 
     // Written by the position provider during layout and read only by the graphics layer, so a flip
     // moves the pivot without recomposing the content.
     val layoutDirection = LocalLayoutDirection.current
     val origin = remember(state) { mutableStateOf(transformOriginFor(state.placement, layoutDirection)) }
-    val positionProvider = remember(anchorBounds, state.placement, offsetXPx, offsetYPx) {
+    val positionProvider = remember(anchorBounds, state.placement, offsetXPx, offsetYPx, marginPx) {
         AnchoredPositionProvider(
             anchorBounds = anchorBounds,
             placement = state.placement,
             offsetX = offsetXPx,
             offsetY = offsetYPx,
+            edgeMargin = marginPx,
             onPlaced = { placement, direction -> origin.value = transformOriginFor(placement, direction) },
         )
     }
@@ -353,7 +365,9 @@ public fun DropdownPopup(
             label = "shown",
         ) { open -> if (open) 1f else 0f }
 
-        val widthModifier = when (val w = size.width) {
+        // Never wider than the window less the margins, whatever the width rule asks.
+        val widestModifier = Modifier.widthIn(max = (windowWidth - size.screenMargin * 2).coerceAtLeast(0.dp))
+        val widthModifier = widestModifier then when (val w = size.width) {
             is DropdownWidth.MatchAnchor -> Modifier.width(anchorWidthDp)
             is DropdownWidth.Fixed -> Modifier.width(w.width)
             is DropdownWidth.Min -> Modifier.widthIn(min = w.min)
@@ -375,7 +389,10 @@ public fun DropdownPopup(
         Box(
             modifier = Modifier
                 .graphicsLayer {
-                    alpha = shown
+                    // The card is opaque by halfway, and only then does its shadow rise: a shadow
+                    // shows through a translucent card as a grey box, and Android draws none at
+                    // all inside a fading layer, so a shadow present from the start snapped on.
+                    alpha = (shown / OpaqueAt).coerceAtMost(1f)
                     scaleX = HiddenScale + (1f - HiddenScale) * shown
                     scaleY = scaleX
                     transformOrigin = origin.value
@@ -383,8 +400,12 @@ public fun DropdownPopup(
                 .then(inputWhileLeaving)
                 .then(modifier)
                 .heightIn(max = size.maxHeight)
-                // shadow first (not clipped), then clip content
-                .shadow(elevation = style.shadowElevation, shape = style.shape, clip = false)
+                // Shadow first (not clipped), then clip content.
+                .graphicsLayer {
+                    shadowElevation = style.shadowElevation.toPx() * ((shown - OpaqueAt) / (1f - OpaqueAt)).coerceIn(0f, 1f)
+                    shape = style.shape
+                    clip = false
+                }
                 .clip(style.shape)
                 .background(style.bg)
                 .border(width = size.borderWidth, color = style.border, shape = style.shape)
@@ -397,6 +418,9 @@ public fun DropdownPopup(
 
 /** How small a dropdown is as it starts to grow in and when it has shrunk away. */
 private const val HiddenScale = 0.9f
+
+/** How far through its motion a dropdown is fully opaque, and its shadow starts to rise. */
+private const val OpaqueAt = 0.5f
 
 /** Default [DropdownPopupStyle] in scope, seeded by [dev.voir.areca.theme.ArecaThemeProvider]. */
 public val LocalDropdownPopupStyle: ProvidableCompositionLocal<DropdownPopupStyle?> =

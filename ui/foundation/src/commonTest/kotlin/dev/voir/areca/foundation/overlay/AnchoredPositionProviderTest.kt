@@ -21,12 +21,14 @@ class AnchoredPositionProviderTest {
         offsetX: Int = 0,
         offsetY: Int = 0,
         flipWhenClipped: Boolean = true,
+        edgeMargin: Int = 0,
     ): IntOffset = AnchoredPositionProvider(
         anchorBounds = anchorBounds,
         placement = placement,
         offsetX = offsetX,
         offsetY = offsetY,
         flipWhenClipped = flipWhenClipped,
+        edgeMargin = edgeMargin,
     ).calculatePosition(
         anchorBounds = IntRect.Zero,
         windowSize = window,
@@ -145,5 +147,24 @@ class AnchoredPositionProviderTest {
                 anchorBounds = anchor.copy(left = 0, right = 40),
             ),
         )
+    }
+
+    @Test
+    fun `a margin keeps a popup off the edge it would touch`() {
+        val atEnd = IntRect(left = 360, top = 200, right = 400, bottom = 240)
+        assertEquals(IntOffset(x = 234, y = 240), position(AnchoredPlacement.BelowStart, anchorBounds = atEnd, edgeMargin = 16))
+        val atStart = IntRect(left = 0, top = 200, right = 40, bottom = 240)
+        assertEquals(IntOffset(x = 16, y = 240), position(AnchoredPlacement.BelowEnd, anchorBounds = atStart, edgeMargin = 16))
+    }
+
+    @Test
+    fun `a margin turns a popup up before it reaches the bottom edge`() {
+        val low = IntRect(left = 100, top = 660, right = 200, bottom = 700)
+        assertEquals(IntOffset(x = 100, y = 560), position(AnchoredPlacement.BelowStart, anchorBounds = low, edgeMargin = 16))
+    }
+
+    @Test
+    fun `a popup with no room for both margins is centred`() {
+        assertEquals(IntOffset(x = 10, y = 240), position(AnchoredPlacement.BelowStart, popupSize = IntSize(380, 100), edgeMargin = 16))
     }
 }

@@ -459,7 +459,9 @@ off its `bounds`, and while its `state` is `FoldState.HalfOpened` lay each half 
   `DropdownPopup` of `ListItem`s. Groups are drawn in order with one full-width hairline between
   them; destructive items move to a last group in the danger ink whatever group they are given in.
   The form never follows the window: `AdaptiveMenuPresentation.Dropdown` (the default) is a card
-  hanging from the trigger, `Sheet` a sheet from the bottom edge, on every device. Pick one for the
+  hanging from the trigger, `Sheet` a sheet from the bottom edge, on every device. A dropdown and a
+  menu card keep `DropdownPopupSize.screenMargin` (the screen gutter) clear of every window edge;
+  never nudge one off an edge with an offset. Pick one for the
   whole app with `LocalAdaptiveMenuPresentation provides …` in `componentDefaults` (the `actions`
   form, toolbar overflow and edge-column More follow it), and restyle every menu there
   with `LocalAdaptiveMenuStyle` / `LocalAdaptiveMenuSize` (`AdaptiveMenuStyle.default(…)`: surface
