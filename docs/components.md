@@ -67,6 +67,7 @@ with white cards by default (`SurfaceLayout.Grouped`), or a white page with grey
 | Float the screen's primary action above the bottom edge; show toasts above the bars | `BaseLayout(floatingAction = { Button(…) })`; `BaseLayout(toastState = …)` |
 | Pin a screen's primary action to the bottom; with a count; disabled with a reason | `BottomActionBar` as `BaseLayout`'s `bottomBar` (`FlowModalActionBar` is for sheets) |
 | Dock a form's action that runs validation when pressed early; with a line above it | `BottomActionBar(ready = complete, caption = "…")` |
+| Step a flow back and forward from the bottom edge | `BottomActionBar(onBack = …)` — back at the start, the action at the end, the status in `leading` between |
 | Put a total or a summary over its breakdown on a panel | `PanelLayout` |
 | Title a screen | `TopBar` with `BackAction`; a large title that collapses `LargeTopBar` |
 | Collapse a hero above content that stays | `CollapsingHeaderLayout` |
@@ -226,8 +227,8 @@ With a title and a row-wide tap target, use the list rows under
 | [`AffixTextField`](../ui/foundation/README.md#fields) | A value with a fixed prefix or suffix — a currency, a unit | `field` | `TextFieldShowcase` |
 | [`OtpField`](../ui/foundation/README.md#fields) | A one-time code, one character to a cell | `field` | `OtpFieldShowcase` |
 | [`SelectField`](../ui/foundation/README.md#fields) | A value chosen from a dropdown | `field.select` | `SelectFieldShowcase` |
-| [`SelectFlowModal`](../ui/foundation/README.md#fields) | A choice in a sheet, sized to its options — compact for a few, tall with search for many; flat rows on the sheet with a mark, a description and a detail; with `sections`, grouped under titles and an "add your own" row; `headerBottom` puts a line or pill under the title and keeps the stock close. Stock bodies `SelectFlowModalDefaults.List` / `SectionedList`; dropdowns use `MenuList` | `field.select` | `SelectFlowModalShowcase` |
 | [`SuggestionField`](../ui/foundation/README.md#fields) | Free text with suggestions in a floating panel that keeps its size while typing, a loading line over kept rows, a "Use “…”" row, and rows drawn by the app's `row` slot or `SuggestionFieldDefaults.Row` | `field.select` | `SuggestionFieldShowcase` |
+| [`SelectFlowModal`](../ui/foundation/README.md#fields) | A choice in a sheet, sized to its options — compact for a few, tall with search for many; flat rows on the sheet with a mark, a description and a detail; with `sections`, grouped under titles and an "add your own" row; `headerBottom` puts a line or pill under the title and keeps the stock close. Stock bodies `SelectFlowModalDefaults.List` / `SectionedList`; dropdowns use `MenuList` | `field.select` | `SelectFlowModalShowcase` |
 | [`FieldRow`](../ui/foundation/README.md#fields) | Several parts sharing one border and one status | `field` | `FieldRowShowcase` |
 | [`TextSegment`](../ui/foundation/README.md#fields) | A typed part of a `FieldRow` | `field` | `FieldRowShowcase` |
 | [`SelectSegment`](../ui/foundation/README.md#fields) | A dropdown part of a `FieldRow` | `field.select` | `FieldRowShowcase` |
@@ -307,7 +308,7 @@ With a title and a row-wide tap target, use the list rows under
 | Component | Use it for | Package | Playground |
 | --- | --- | --- | --- |
 | [`BaseLayout`](../ui/foundation/README.md#layout-and-surfaces) | A screen's frame with top and bottom bars, a floating action and toasts | `layout` | `BaseLayoutShowcase` |
-| [`BottomActionBar`](../ui/foundation/README.md#layout-and-surfaces) | A screen's bottom bar with its primary action, a count, a caption, a soft not-ready state, or a hint why it is unavailable | `layout` | `BottomActionBarShowcase` |
+| [`BottomActionBar`](../ui/foundation/README.md#layout-and-surfaces) | A screen's bottom bar with its primary action, a count, a caption, a soft not-ready state, a back button for a flow's step, or a hint why it is unavailable | `layout` | `BottomActionBarShowcase` |
 | [`PanelLayout`](../ui/foundation/README.md#layout-and-surfaces) | A header on the page's ground over a rounded-top panel that fills the rest of the screen | `layout` | — |
 | [`CollapsingHeaderLayout`](../ui/foundation/README.md#layout-and-surfaces) | A header that scrolls away above a strip that stays | `layout` | `CollapsingHeaderLayoutShowcase` |
 | [`PullToRefreshLayout`](../ui/foundation/README.md#layout-and-surfaces) | Pull-to-refresh around scrolling content (experimental) | `layout` | `PullToRefreshShowcase` |

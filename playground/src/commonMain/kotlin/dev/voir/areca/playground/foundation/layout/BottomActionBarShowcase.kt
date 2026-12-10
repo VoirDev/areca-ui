@@ -101,6 +101,16 @@ fun BottomActionBarShowcase() = ShowcaseScaffold(
                 windowInsets = NoInsets,
             )
         }
+        variant(name = "A step of a flow", detail = "onBack = … — back, the status in leading, the action") {
+            BottomActionBar(
+                actionText = "Continue",
+                onAction = {},
+                onBack = {},
+                ready = false,
+                windowInsets = NoInsets,
+                leading = { Text("Name and type are required to go on", maxLines = 2) },
+            )
+        }
     }
 
     States(layout = VariantLayout.Vertical) {

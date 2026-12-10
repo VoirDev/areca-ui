@@ -1185,7 +1185,7 @@ fun BottomActionBar(actionText: String, onAction: () -> Unit, modifier: Modifier
     size: BottomActionBarSize = LocalBottomActionBarSize.current ?: BottomActionBarSize.Default,
     showDivider: Boolean = true,
     windowInsets: WindowInsets = WindowInsets.safeDrawing.only(Horizontal + Bottom),
-    leading: (@Composable () -> Unit)? = null)
+    leading: (@Composable () -> Unit)? = null, onBack: (() -> Unit)? = null)
 // A screen's primary action as BaseLayout's `bottomBar`: opaque ArecaTheme.surfaces.bar, hairline above, clears
 // the navigation bar and keyboard (insets default as TabBar's — keep the bottom insets out of
 // BaseLayout's contentWindowInsets, or they count twice). No `leading`: a full-width solid brand button. `leading`: a
@@ -1193,6 +1193,7 @@ fun BottomActionBar(actionText: String, onAction: () -> Unit, modifier: Modifier
 // reason under the button ("Add a name to save"). `caption`: a line above the button, something
 // to know before committing. `ready = false`: the button takes `style.buttonNotReady` (soft brand)
 // but stays pressable, so the press runs validation; `enabled = false` refuses the press.
+// `onBack`: a flow's step — a soft back IconButton (ArecaLabels.back) at the start, the action at its own width at the end, `leading` (the step's status) between them.
 // FlowModalActionBar is for sheets only.
 // BottomActionBarStyle(bg, button, leading, hint, buttonNotReady = button, caption = hint);
 // BottomActionBarStyle.default(…, buttonNotReady = ButtonStyle.soft(), caption = fgSubtle).

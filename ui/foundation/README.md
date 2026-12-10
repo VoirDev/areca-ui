@@ -1180,7 +1180,9 @@ is not available yet. `caption` is a line above the button, something worth know
 committing. `ready = false` softens the button to `BottomActionBarStyle.buttonNotReady` but keeps it
 pressable, so a press can run the form's validation and put each complaint under its field; keep
 `enabled = false` for an action that must not happen at all. `BottomActionBarStyle.caption` colours
-the caption. Keep `FlowModalActionBar` for sheets: it is transparent, adds no insets and has
+the caption. `onBack` makes it a step of a flow: a back button at the start and the action at its
+own width at the end, with `leading` between them for the step's status; the status wraps and then
+ellipsises before either button gives way. Keep `FlowModalActionBar` for sheets: it is transparent, adds no insets and has
 no hint line.
 
 ```kotlin
