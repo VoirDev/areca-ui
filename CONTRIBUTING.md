@@ -28,6 +28,10 @@ Run the showcase application:
 It builds and checks every module for every target, checks that the docs cover every public
 component, and confirms the libraries still publish.
 
+The Verify workflow runs it on every pull request to `main` and on every push to `main`. Only the
+run on `main` saves the Gradle cache (dependencies and build outputs); a pull request starts from it
+and reuses the outputs of everything it does not change.
+
 Behaviour that needs real input — gestures, presses, what a screen reader can set — is tested with
 Compose `ui-test` on the JVM, in a module's `jvmTest` (`ui/media`, `flow/gallery`); it runs with
 `build`. What a part looks like is checked by the playground's render tests, which write PNGs to

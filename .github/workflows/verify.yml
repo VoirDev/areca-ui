@@ -1,6 +1,10 @@
 name: Verify
 
 on:
+  # A run on main fills the Gradle cache that pull requests read; nothing else writes it.
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
@@ -14,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: verify-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +26,8 @@ jobs:
     name: Build and check whole repository
     # Evaluated on the job rather than the workflow: a skipped job still reports success, which keeps
     # the required check resolvable. Removing the marker and editing the PR re-runs it. A release pull
-    # request is always verified, because publication ships what it built.
+    # request is always verified, because publication ships what it built. A push to main has no
+    # pull request and is always verified.
     if: >-
       startsWith(github.event.pull_request.head.ref, 'release/v') ||
       !contains(github.event.pull_request.body || '', '[skip verify]')
@@ -64,7 +69,8 @@ jobs:
 
   release-artifacts:
     name: Build release artifacts
-    needs: verify
+    # Runs beside verify, not after it: branch protection requires both checks before a release
+    # pull request merges, so nothing unverified is published.
     # Skipped, with a successful conclusion, on every pull request that is not a same-repository
     # release pull request, so requiring this check blocks nothing else.
     if: >-

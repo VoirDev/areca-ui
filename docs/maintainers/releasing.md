@@ -32,10 +32,10 @@ Android alike.
    `1.2.3-SNAPSHOT`, `1.2.3`, `1.3.0` and `2.0.0`. Its optional `version` input sets an exact
    `X.Y.Z` instead, which must be greater than `VERSION`, a release counting as greater than its own
    `-SNAPSHOT`. A version already tagged `vX.Y.Z` is rejected.
-2. On that pull request, Verify runs `ci/verify` (never skipped there), and **Build release
-   artifacts** runs `ci/release/build-artifacts` on macOS: it stages every publication in
-   `build/release-staging`, checks coordinates and files, resolves the result as a Java 17 consumer
-   (`ci/release/consumer`), and keeps it as the run's `release-artifacts`.
+2. On that pull request, Verify runs `ci/verify` (never skipped there) and, at the same time,
+   **Build release artifacts** runs `ci/release/build-artifacts` on macOS: it stages every
+   publication in `build/release-staging`, checks coordinates and files, resolves the result as a
+   Java 17 consumer (`ci/release/consumer`), and keeps it as the run's `release-artifacts`.
 3. Merging starts **Publish Release**. After approval in the `release` environment it uploads the
    kept files unchanged to this repository's GitHub Packages Maven registry
    (`ci/release/publish-github-packages`), then tags `vX.Y.Z` and creates the GitHub Release. A
