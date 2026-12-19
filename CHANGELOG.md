@@ -8,6 +8,11 @@ All notable changes to the Areca libraries. The format follows
 
 ### Added
 
+- `foundation`: `ReorderableColumn`, rows the user puts in order by dragging the `ReorderHandle` in
+  each: the lifted row follows the finger, the rows it passes step aside, and `onMove(from, to)`
+  comes once on release. A focused handle moves its row one place with Up and Down, and a screen
+  reader offers Move up and Move down. Separators hide while a row is lifted. Worded by
+  `ReorderableColumnLabels`, once through `LocalReorderableColumnLabels`.
 - `foundation`: `SuggestionField`, free text with suggestions in a panel floating under it — the
   user's recent values on focus, matches as they type — that takes the typed text as it is when none
   fits. The caller passes the matching `SelectOptionSection`s and `loading`; the panel keeps its size

@@ -1327,6 +1327,7 @@ title between two controls.
 | --- | --- |
 | `List` / `LazyList` | A grouped list declared with `item(...)` and `divider(...)`: eager for a short list, lazy for a long one |
 | `ListItemColumn` | A group of row composables, with the separators drawn for you |
+| `ReorderableColumn` / `ReorderHandle` | Rows the user puts in order by dragging a handle; a focused handle moves its row with Up and Down, and a screen reader offers Move up and Move down. Worded by `ReorderableColumnLabels`, once through `LocalReorderableColumnLabels` |
 | `ListItem` | A row: overline, title, subtitle, caption, value, leading and trailing slots |
 | `NavigationListItem` | A row that opens something, with a chevron |
 | `CheckboxListItem` / `RadioListItem` / `ToggleListItem` / `CheckmarkListItem` | A row that is a selection control; the row reports the state |
@@ -1352,6 +1353,21 @@ List {
     item(key = "devices", title = { Text("Devices") }, value = { Text("3") }, onClick = onDevices)
     divider(label = "Danger zone")
     item(key = "delete", title = { Text("Delete account") }, onClick = onDelete)
+}
+```
+
+`ReorderableColumn` reports a move once, on release, with indices into `items` as it was; apply it at
+once, holding the new order locally while it saves, or the row springs back until the new order
+arrives. Moves stay among its rows: for a tree, use one column per set of siblings and draw a row's
+children under it.
+
+```kotlin
+ReorderableColumn(
+    items = shelves,
+    key = { it.id },
+    onMove = { from, to -> shelves = shelves.toMutableList().apply { add(to, removeAt(from)) } },
+) { shelf ->
+    ListItem(title = { Text(shelf.name) }, dragging = dragging, trailing = { ReorderHandle() })
 }
 ```
 

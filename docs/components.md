@@ -56,6 +56,7 @@ with white cards by default (`SurfaceLayout.Grouped`), or a white page with grey
 | Build a settings screen | `Settings` with `Section`s of `SettingsRow`, `SettingsToggleRow`, `SettingsSelectRow`, `SettingsTextFieldRow`, `SettingsOptionRow` |
 | Lay out a form as "label … value" rows, with units | `SettingsTextFieldRow(title = …, suffix = { SettingsTextFieldSuffix(…) })` in a `Section` |
 | Show grouped rows on one surface | `List` (eager), `LazyList` (lazy), `ListItemColumn` (rows you compose) |
+| Let the user put rows in order | `ReorderableColumn` with a `ReorderHandle` in each row |
 | Show a row that navigates; one that expands | `NavigationListItem`; `ExpandableListItem` |
 | Show a remote list with loading, empty and error faces | `ContentList`; paged, `PagedContentList` |
 | Show a long list grouped by date or category, a card per group | `GroupedContentList` or `GroupedPagedContentList` with `groupLayout = ContentListGroupLayout.Inset` |
@@ -376,6 +377,7 @@ With a title and a row-wide tap target, use the list rows under
 | [`List`](../ui/foundation/README.md#lists-and-settings) | A short grouped list, declared with `item(...)` | `list` | `ListShowcase` |
 | [`LazyList`](../ui/foundation/README.md#lists-and-settings) | A long grouped list, composed lazily | `list` | `ListShowcase` |
 | [`ListItemColumn`](../ui/foundation/README.md#lists-and-settings) | A group of rows you compose, with separators | `list` | `ListItemShowcase` |
+| [`ReorderableColumn`](../ui/foundation/README.md#lists-and-settings) | Rows put in order by dragging a `ReorderHandle`, or moved one place by keyboard or screen reader | `list` | `ReorderableColumnShowcase` |
 | [`ListItem`](../ui/foundation/README.md#lists-and-settings) | A row with title, subtitle, caption, value, leading and trailing slots; `ListItemStyle` presets `plain`, `surface`, `outlined`, `soft`, `ghost` and `flood` (fills when selected), re-inked with `withValueColor` / `withChevronColor` | `list` | `ListItemShowcase` |
 | [`NavigationListItem`](../ui/foundation/README.md#lists-and-settings) | A row that opens something | `list` | `ListItemShowcase` |
 | [`CheckboxListItem`](../ui/foundation/README.md#lists-and-settings) | A row that is a checkbox | `list` | `ListItemShowcase` |

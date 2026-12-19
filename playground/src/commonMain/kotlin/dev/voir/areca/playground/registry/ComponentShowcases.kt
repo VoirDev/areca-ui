@@ -35,6 +35,7 @@ import dev.voir.areca.playground.foundation.layout.ExpandableShowcase
 import dev.voir.areca.playground.foundation.layout.PullToRefreshShowcase
 import dev.voir.areca.playground.foundation.layout.ScrollbarShowcase
 import dev.voir.areca.playground.foundation.list.ListItemShowcase
+import dev.voir.areca.playground.foundation.list.ReorderableColumnShowcase
 import dev.voir.areca.playground.foundation.list.ListShowcase
 import dev.voir.areca.playground.foundation.navigation.NavListShowcase
 import dev.voir.areca.playground.foundation.navigation.PageCounterShowcase
@@ -355,6 +356,15 @@ internal val ComponentShowcases: List<ShowcaseEntry> = listOf(
         summary = "A row with leading, content and trailing slots, optionally clickable.",
         keywords = listOf("row", "cell", "menu", "settings"),
         content = { ListItemShowcase() },
+    ),
+    ShowcaseEntry(
+        id = "foundation/reorderable-column",
+        group = ShowcaseGroup.Components,
+        section = ShowcaseSection.ListsAndData,
+        title = "Reorderable column",
+        summary = "Rows put in order by dragging a handle.",
+        keywords = listOf("reorder", "drag", "sort", "order", "handle", "list", "rows"),
+        content = { ReorderableColumnShowcase() },
     ),
     ShowcaseEntry(
         id = "foundation/settings",
