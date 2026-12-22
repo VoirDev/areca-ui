@@ -286,6 +286,8 @@ fun SpendingMonths(
   under every column once any has one. List columns oldest first.
 - A column's `ColumnChartBar`s stand side by side. A bar is a list of `ColumnChartSegment`s: one is a
   plain bar, several stack from the baseline up with `ColumnChartSize.stackGap` between them.
+  `ColumnChartSegment(value, color, dashed = true)` draws a part still to come — an expected amount
+  on top of the actual one — as a dashed outline over a faint fill.
   `ColumnChartBar.of(value)` builds a plain bar; `ColumnChartBar.companion(value)` a slim bar,
   `companionWidth` wide, for the same period a year earlier.
 - `enabled = false` draws the column but makes it unselectable. `placeholder = true` stands in for

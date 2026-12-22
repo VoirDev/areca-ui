@@ -28,7 +28,8 @@ import dev.voir.areca.theme.ArecaTheme
  * @property stackGap Space between the segments of a stacked bar.
  * @property barCornerRadius Rounding of a bar's top corners.
  * @property minBarHeight Least height of a bar with a positive value, so small values stay visible.
- * @property placeholderStroke Width of the dashed outline of a placeholder column's bars.
+ * @property placeholderStroke Width of the dashed outline of a placeholder column's bars and of a
+ *   [ColumnChartSegment.dashed] part.
  * @property haloShape Shape of the ground behind the selected column.
  * @property baselineStroke Thickness of the baseline.
  * @property referenceStroke Thickness of a reference line.

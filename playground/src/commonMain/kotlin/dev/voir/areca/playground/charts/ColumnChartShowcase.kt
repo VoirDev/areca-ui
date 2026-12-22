@@ -60,7 +60,7 @@ private fun euros(value: Float): String {
 }
 
 /** What each column of the showcase charts holds. */
-private enum class BarsOption { Single, Paired, Stacked, WithCompanion }
+private enum class BarsOption { Single, Paired, Stacked, Expected, WithCompanion }
 
 /** A step of [ColumnChartSize], nameable outside composition so a control can pick it. */
 private enum class ColumnStep { Small, Medium, Large }
@@ -94,6 +94,19 @@ private fun monthColumns(bars: BarsOption): List<ColumnChartColumn<Int>> {
                             ColumnChartSegment(MonthIncome[i] * 0.05f),
                         ),
                     ),
+                )
+                // The running month has part of its income in and the rest still to come.
+                BarsOption.Expected -> listOf(
+                    if (latest) {
+                        ColumnChartBar(
+                            listOf(
+                                ColumnChartSegment(MonthIncome[i] * 0.4f, income),
+                                ColumnChartSegment(MonthIncome[i] * 0.6f, income, dashed = true),
+                            ),
+                        )
+                    } else {
+                        ColumnChartBar.of(MonthIncome[i], income)
+                    },
                 )
                 BarsOption.WithCompanion -> listOf(
                     ColumnChartBar.of(MonthIncome[i], income),
