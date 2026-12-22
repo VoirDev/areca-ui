@@ -1,8 +1,11 @@
 # Changelog
 
 All notable changes to the Areca libraries. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the libraries use
-[semantic versioning](https://semver.org/).
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+Versions are `MAJOR.MINOR.PATCH`. A patch release keeps the public API. A minor release may remove
+API that an earlier minor release deprecated, and may change a documented default or look; each such
+change is listed here with its replacement under `Migrating`.
 
 ## Unreleased
 

@@ -34,3 +34,7 @@ node_modules/
 
 # Release artifacts kept by ci/release/build-artifacts
 release-artifacts/
+
+# Personal Claude Code files
+.claude/settings.local.json
+.claude/worktrees/

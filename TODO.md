@@ -45,7 +45,8 @@ start at the repository root.
       docked bars read `surfaces.bar`. `BottomActionBar` builds its button styles on the page, not
       on its bar (soft neutral buttons in it would take the page's well).
 - [ ] `autoHeight` on `rememberFlowModal` and the `FlowModalController` constructor is ignored
-      without a deprecation warning (only the property is `@Deprecated`); remove it in 2.0.
+      without a deprecation warning (only the property is `@Deprecated`). Deprecate them through
+      overloads in the next minor release and remove all three in the one after.
 - [ ] Adaptive shell: the edge column's tooltips open below their anchor (`AnchoredPlacement` has no
       side placement); the shell does not catch the platform's back gesture while the sidebar is
       open (the app routes it to `onSidebarVisibleChange(false)`).
@@ -152,3 +153,16 @@ start at the repository root.
       Text field page), `StepIndicator`, `SwipePager` / `PagerControls`,
       `DropdownPopup`, `BadgeSelect`, and Foundations pages for the typography, spacing, radius,
       elevation and motion tokens.
+- [ ] `skills/areca-ui-v1/SKILL.md` is 986 lines, loaded whole for every UI task. Keep the rules, the
+      component table and the reference index (about 200 lines), move the rest to `reference/`, and
+      check that an agent still finds it.
+- [ ] `ci/check-docs-coverage` checks names only: a renamed parameter leaves the skills, READMEs and
+      `docs/` wrong without failing. Compile their Kotlin examples, or compare signatures with the
+      source.
+- [ ] `CHANGELOG.md` keeps the changes of 1.3.0 and 1.3.1 under `Unreleased`: no release step gives
+      them a version and a date, and `ci/release/validate-changes` rejects a release that edits it.
+
+## Build
+
+- [ ] No Kotlin linter: style rests on `areca-component` and review. Add detekt to `ci/verify` with a
+      version that supports the repository's Kotlin, and settle its findings in existing code.

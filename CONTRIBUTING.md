@@ -4,6 +4,38 @@ Thanks for helping with Areca. This page covers building the repository, the che
 pass, and the contracts each part of the tree follows. How the repository is divided, and why, is
 [docs/maintainers/architecture.md](docs/maintainers/architecture.md).
 
+## How a change is agreed
+
+| Change | First step |
+| --- | --- |
+| New component, module or dependency, or a visible change to an existing look | An issue with the need, a picture of the result and, for a component, two different uses. Write code once a maintainer agrees |
+| New preset or parameter | An issue is welcome; a pull request that explains the need is enough |
+| Bug fix, documentation | A pull request |
+
+The picture can come from anything: HTML, Figma, a sketch. After merging, the component's playground
+page is the reference for how it looks.
+
+A pull request changes one thing. It says what changed for users, shows renders from the playground
+when a look changes (before and after, light and dark), explains the difference in the API dumps, and
+names what was not checked, such as iOS or a real device.
+
+The rules behind this are written as skills for coding agents, and read as well by people:
+
+- [areca-design](.claude/skills/areca-design/SKILL.md): what belongs in Areca, and how it looks;
+- [areca-component](.claude/skills/areca-component/SKILL.md): the component model, public API, tests;
+- [areca-docs](.claude/skills/areca-docs/SKILL.md): what to update with each change.
+
+In Claude Code the skills load from the repository. The plugins in `.claude/settings.json` are
+optional; install them once per clone:
+
+```bash
+claude plugin install context7@claude-plugins-official --scope project
+```
+
+```bash
+claude plugin install frontend-design@claude-plugins-official --scope project
+```
+
 ## Setup
 
 - JDK 21 (the build's toolchain). Libraries are published as Java 17 bytecode.
@@ -32,6 +64,20 @@ The Verify workflow runs it on every pull request to `main` and on every push to
 run on `main` saves the Gradle cache (dependencies and build outputs); a pull request starts from it
 and reuses the outputs of everything it does not change.
 
+That run is on Linux, so it does not compile the iOS targets; only a release pull request is built on
+macOS. A contributor without a Mac says in the pull request that iOS was not built, and a maintainer
+builds it before merging.
+
+What a change must bring:
+
+| Change | It needs |
+| --- | --- |
+| Bug fix | A test that fails without the fix |
+| Logic: measuring, state, formatting | A test in `commonTest` |
+| Gestures, focus, what a screen reader reads or sets | A Compose `ui-test` in `jvmTest` |
+| New component or variant | Its playground page or variant, rendered in light and dark |
+| Colour or spacing only | Renders before and after; no test |
+
 Behaviour that needs real input — gestures, presses, what a screen reader can set — is tested with
 Compose `ui-test` on the JVM, in a module's `jvmTest` (`ui/media`, `flow/gallery`); it runs with
 `build`. What a part looks like is checked by the playground's render tests, which write PNGs to
@@ -54,6 +100,10 @@ When an API change is intended, rewrite the dumps on macOS and commit them with 
 The dump diff is what a reviewer reads to see a pull request's API changes: anything it adds is a
 commitment to support, and anything it removes or changes breaks consumers.
 
+A public declaration is marked `@Deprecated`, with `ReplaceWith` where possible, in one minor release
+and removed in the next minor release at the earliest. `@ExperimentalArecaApi` declarations may
+change in any minor release.
+
 ## Documentation
 
 A change to a published module's public API or behaviour updates, in the same pull request:
@@ -61,10 +111,13 @@ A change to a published module's public API or behaviour updates, in the same pu
 - the module's README;
 - [docs/components.md](docs/components.md), for a foundation component;
 - the Agent Skills in [`skills/`](skills) — `areca-ui-v1` for UI modules, `areca-viewmodel-v1` for
-  `viewmodel`. Edit skills in `skills/` only; `.agents/skills/` holds symlinks to them.
+  `viewmodel`. Edit them in `skills/` only; `.agents/skills/` and `.claude/skills/` hold symlinks;
+- [CHANGELOG.md](CHANGELOG.md), under `Unreleased`.
 
 `ci/check-docs-coverage` (part of `ci/verify`) fails when a public composable is not named in its
-module's README, in the `areca-ui-v1` skill, and — for foundation — in the catalogue:
+module's README, in the `areca-ui-v1` skill, and — for foundation — in the catalogue. It checks
+names only: compare parameters, defaults and examples with the source yourself, as
+[areca-docs](.claude/skills/areca-docs/SKILL.md) describes.
 
 ```bash
 ./ci/check-docs-coverage

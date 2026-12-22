@@ -9,6 +9,14 @@ Two things are released from this repository, on their own schedules: the librar
 (`publishToMavenLocal` included) publish as it; `-PreleaseVersion=X.Y.Z` overrides it for one build.
 Only releases change `VERSION`; it keeps the released version until the next release.
 
+Choose the kind of release from what `Unreleased` in `CHANGELOG.md` holds:
+
+| Release | May hold |
+| --- | --- |
+| `patch` | Fixes that keep the public API and documented behaviour |
+| `minor` | New API; a change that breaks binaries but not source; a changed default or look; deprecations; removal of API deprecated in an earlier minor release |
+| `major` | A change too large for deprecation to carry, such as renamed artifacts or packages |
+
 The `version` of `.claude-plugin/plugin.json` is the skills' own. Installs update only when it
 changes, so:
 
