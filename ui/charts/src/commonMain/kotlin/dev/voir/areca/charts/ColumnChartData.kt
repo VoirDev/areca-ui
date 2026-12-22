@@ -14,12 +14,17 @@ import androidx.compose.ui.graphics.Color
  * @property brush Fill of the part as a brush — a gradient — drawn in place of [color]. A brush is
  *   laid over the whole plot rather than the bar, so a vertical gradient shades every bar alike by
  *   height: a short bar shows only the gradient's lower end. `null` fills with [color].
+ * @property dashed Whether the part is still to come — an expected amount on top of the actual one —
+ *   drawn as a dashed outline over a faint fill, both in [color] or [brush], instead of solid. It
+ *   counts in the bar's height and the scale like any other part. A column of nothing but missing
+ *   history is a [ColumnChartColumn.placeholder] instead.
  */
 @Immutable
 public data class ColumnChartSegment(
     public val value: Float,
     public val color: Color? = null,
     public val brush: Brush? = null,
+    public val dashed: Boolean = false,
 )
 
 /**

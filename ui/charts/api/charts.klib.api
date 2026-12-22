@@ -611,19 +611,22 @@ final class dev.voir.areca.charts/ColumnChartReferenceLine { // dev.voir.areca.c
 }
 
 final class dev.voir.areca.charts/ColumnChartSegment { // dev.voir.areca.charts/ColumnChartSegment|null[0]
-    constructor <init>(kotlin/Float, androidx.compose.ui.graphics/Color? = ..., androidx.compose.ui.graphics/Brush? = ...) // dev.voir.areca.charts/ColumnChartSegment.<init>|<init>(kotlin.Float;androidx.compose.ui.graphics.Color?;androidx.compose.ui.graphics.Brush?){}[0]
+    constructor <init>(kotlin/Float, androidx.compose.ui.graphics/Color? = ..., androidx.compose.ui.graphics/Brush? = ..., kotlin/Boolean = ...) // dev.voir.areca.charts/ColumnChartSegment.<init>|<init>(kotlin.Float;androidx.compose.ui.graphics.Color?;androidx.compose.ui.graphics.Brush?;kotlin.Boolean){}[0]
 
     final val brush // dev.voir.areca.charts/ColumnChartSegment.brush|{}brush[0]
         final fun <get-brush>(): androidx.compose.ui.graphics/Brush? // dev.voir.areca.charts/ColumnChartSegment.brush.<get-brush>|<get-brush>(){}[0]
     final val color // dev.voir.areca.charts/ColumnChartSegment.color|{}color[0]
         final fun <get-color>(): androidx.compose.ui.graphics/Color? // dev.voir.areca.charts/ColumnChartSegment.color.<get-color>|<get-color>(){}[0]
+    final val dashed // dev.voir.areca.charts/ColumnChartSegment.dashed|{}dashed[0]
+        final fun <get-dashed>(): kotlin/Boolean // dev.voir.areca.charts/ColumnChartSegment.dashed.<get-dashed>|<get-dashed>(){}[0]
     final val value // dev.voir.areca.charts/ColumnChartSegment.value|{}value[0]
         final fun <get-value>(): kotlin/Float // dev.voir.areca.charts/ColumnChartSegment.value.<get-value>|<get-value>(){}[0]
 
     final fun component1(): kotlin/Float // dev.voir.areca.charts/ColumnChartSegment.component1|component1(){}[0]
     final fun component2(): androidx.compose.ui.graphics/Color? // dev.voir.areca.charts/ColumnChartSegment.component2|component2(){}[0]
     final fun component3(): androidx.compose.ui.graphics/Brush? // dev.voir.areca.charts/ColumnChartSegment.component3|component3(){}[0]
-    final fun copy(kotlin/Float = ..., androidx.compose.ui.graphics/Color? = ..., androidx.compose.ui.graphics/Brush? = ...): dev.voir.areca.charts/ColumnChartSegment // dev.voir.areca.charts/ColumnChartSegment.copy|copy(kotlin.Float;androidx.compose.ui.graphics.Color?;androidx.compose.ui.graphics.Brush?){}[0]
+    final fun component4(): kotlin/Boolean // dev.voir.areca.charts/ColumnChartSegment.component4|component4(){}[0]
+    final fun copy(kotlin/Float = ..., androidx.compose.ui.graphics/Color? = ..., androidx.compose.ui.graphics/Brush? = ..., kotlin/Boolean = ...): dev.voir.areca.charts/ColumnChartSegment // dev.voir.areca.charts/ColumnChartSegment.copy|copy(kotlin.Float;androidx.compose.ui.graphics.Color?;androidx.compose.ui.graphics.Brush?;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.voir.areca.charts/ColumnChartSegment.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.voir.areca.charts/ColumnChartSegment.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // dev.voir.areca.charts/ColumnChartSegment.toString|toString(){}[0]

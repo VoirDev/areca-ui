@@ -25,6 +25,8 @@ All notable changes to the Areca libraries. The format follows
 - `foundation`: `BottomActionBar(onBack = …)` makes the bar a step of a flow: a back button at the
   start, the action at its own width at the end, and the `leading` slot between them for the step's
   status, which wraps and ellipsises before either button gives way.
+- `charts`: `ColumnChartSegment(dashed = true)` draws one part of a `ColumnChart` bar as a dashed
+  outline over a faint fill — an amount still expected on top of the actual one.
 
 ### Fixed
 

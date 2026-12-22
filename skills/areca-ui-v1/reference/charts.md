@@ -126,7 +126,9 @@ ColumnChartBar(segments: List<ColumnChartSegment>, companion: Boolean = false)
 ColumnChartBar.of(value: Float, color: Color? = null)          // plain bar
 ColumnChartBar.of(value: Float, brush: Brush)                  // plain bar filled with a gradient
 ColumnChartBar.companion(value: Float, color: Color? = null)   // slim bar: the same period a year earlier
-ColumnChartSegment(value: Float, color: Color? = null, brush: Brush? = null)   // several stack from the baseline up
+ColumnChartSegment(value: Float, color: Color? = null, brush: Brush? = null, dashed: Boolean = false)   // several stack from the baseline up
+// dashed: a part still to come — an expected amount on top of the actual one — as a dashed outline
+// over a faint fill. Missing history is the column's placeholder instead.
 // A brush is drawn in place of color and spans the whole plot, so a vertical gradient shades every
 // bar alike by height.
 ColumnChartReferenceLine(value: Float, label: String? = null, color: Color? = null)

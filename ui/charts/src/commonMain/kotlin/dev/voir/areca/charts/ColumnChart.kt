@@ -31,9 +31,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
@@ -445,22 +447,19 @@ private fun DrawScope.drawColumnBars(
                 val r = if (span.isTop) minOf(radius, w / 2f, span.height) else 0f
                 // Only the lowest segment stands on the baseline, so only it takes the base corners.
                 val b = if (span.bottom == 0f) minOf(baseRadius, w / 2f, (span.height - r).coerceAtLeast(0f)) else 0f
-                val path = Path().apply {
-                    addRoundRect(
-                        RoundRect(
-                            left = x,
-                            top = height - span.bottom - span.height,
-                            right = x + w,
-                            bottom = height - span.bottom,
-                            topLeftCornerRadius = CornerRadius(r, r),
-                            topRightCornerRadius = CornerRadius(r, r),
-                            bottomLeftCornerRadius = CornerRadius(b, b),
-                            bottomRightCornerRadius = CornerRadius(b, b),
-                        ),
-                    )
-                }
+                val stroke = size.placeholderStroke.toPx()
+                val outline = RoundRect(
+                    left = x,
+                    top = height - span.bottom - span.height,
+                    right = x + w,
+                    bottom = height - span.bottom,
+                    topLeftCornerRadius = CornerRadius(r, r),
+                    topRightCornerRadius = CornerRadius(r, r),
+                    bottomLeftCornerRadius = CornerRadius(b, b),
+                    bottomRightCornerRadius = CornerRadius(b, b),
+                )
+                val path = Path().apply { addRoundRect(outline) }
                 if (column.placeholder) {
-                    val stroke = size.placeholderStroke.toPx()
                     drawPath(
                         path = path,
                         color = style.placeholder,
@@ -469,6 +468,8 @@ private fun DrawScope.drawColumnBars(
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(stroke * 3f, stroke * 2f)),
                         ),
                     )
+                } else if (segment.dashed) {
+                    drawDashedSegment(path, outline, segment.brush ?: SolidColor(color), stroke, alpha)
                 } else if (segment.brush != null) {
                     drawPath(path = path, brush = segment.brush, alpha = alpha)
                 } else {
@@ -480,6 +481,38 @@ private fun DrawScope.drawColumnBars(
         }
     }
 }
+
+/**
+ * Draws a part that is still to come: a faint fill and a dashed outline.
+ *
+ * The outline is drawn inside the part's bounds, so it lines up with the solid part under it. A part
+ * too short to hold an outline keeps the faint fill alone.
+ */
+private fun DrawScope.drawDashedSegment(path: Path, bounds: RoundRect, brush: Brush, stroke: Float, alpha: Float) {
+    drawPath(path = path, brush = brush, alpha = alpha * DashedFillAlpha)
+    if (bounds.height <= stroke * 2f || bounds.width <= stroke * 2f) return
+    val inset = stroke / 2f
+    fun CornerRadius.inside() = CornerRadius((x - inset).coerceAtLeast(0f), (y - inset).coerceAtLeast(0f))
+    val outline = RoundRect(
+        left = bounds.left + inset,
+        top = bounds.top + inset,
+        right = bounds.right - inset,
+        bottom = bounds.bottom - inset,
+        topLeftCornerRadius = bounds.topLeftCornerRadius.inside(),
+        topRightCornerRadius = bounds.topRightCornerRadius.inside(),
+        bottomLeftCornerRadius = bounds.bottomLeftCornerRadius.inside(),
+        bottomRightCornerRadius = bounds.bottomRightCornerRadius.inside(),
+    )
+    drawPath(
+        path = Path().apply { addRoundRect(outline) },
+        brush = brush,
+        alpha = alpha,
+        style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(stroke * 3f, stroke * 2f))),
+    )
+}
+
+/** How strongly a dashed part is filled inside its outline, beside a solid part of the same colour. */
+private const val DashedFillAlpha = 0.1f
 
 /**
  * The reference lines over the plot, with their labels at the end edge.

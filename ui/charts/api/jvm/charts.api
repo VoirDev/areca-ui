@@ -507,16 +507,18 @@ public final class dev/voir/areca/charts/ColumnChartReferenceLine {
 
 public final class dev/voir/areca/charts/ColumnChartSegment {
 	public static final field $stable I
-	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;ZLkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()F
 	public final fun component2-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
 	public final fun component3 ()Landroidx/compose/ui/graphics/Brush;
-	public final fun copy-bi-UJ9A (FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;)Ldev/voir/areca/charts/ColumnChartSegment;
-	public static synthetic fun copy-bi-UJ9A$default (Ldev/voir/areca/charts/ColumnChartSegment;FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;ILjava/lang/Object;)Ldev/voir/areca/charts/ColumnChartSegment;
+	public final fun component4 ()Z
+	public final fun copy-bMF-p3s (FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;Z)Ldev/voir/areca/charts/ColumnChartSegment;
+	public static synthetic fun copy-bMF-p3s$default (Ldev/voir/areca/charts/ColumnChartSegment;FLandroidx/compose/ui/graphics/Color;Landroidx/compose/ui/graphics/Brush;ZILjava/lang/Object;)Ldev/voir/areca/charts/ColumnChartSegment;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBrush ()Landroidx/compose/ui/graphics/Brush;
 	public final fun getColor-QN2ZGVo ()Landroidx/compose/ui/graphics/Color;
+	public final fun getDashed ()Z
 	public final fun getValue ()F
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
