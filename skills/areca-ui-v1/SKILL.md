@@ -7,8 +7,8 @@ description: Areca UI 1.x conventions for building Compose Multiplatform screens
 
 > **Audience:** Compose Multiplatform UI developers and coding agents
 > **Library version:** the latest `dev.voir.areca` release of `foundation`, `charts`, `crop`,
-> `media`, `datetime`, `keyboard`, `icons`, `flow-auth`, `flow-profile`, `flow-attachments` and `flow-gallery`, every module
-> at the same version
+> `media`, `datetime`, `keyboard`, `flow-auth`, `flow-profile`, `flow-attachments` and `flow-gallery`, every module
+> at the same version, and the latest release of `icons`, which has its own
 
 Areca is Voir's Compose Multiplatform design system for Android, iOS and the JVM: theme tokens and
 the components built on them (`foundation`), plus feature modules for charts, cropping, pictures
@@ -50,7 +50,7 @@ GitHub Packages asks for credentials even for public packages: the Gradle proper
 ```kotlin
 commonMain.dependencies {
     implementation("dev.voir.areca:foundation:<version>")
-    implementation("dev.voir.areca:icons:<version>") // only if the app draws ArecaIcons.*
+    implementation("dev.voir.areca:icons:<icons version>") // only if the app draws ArecaIcons.*
 }
 ```
 

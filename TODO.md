@@ -159,8 +159,6 @@ start at the repository root.
 - [ ] `ci/check-docs-coverage` checks names only: a renamed parameter leaves the skills, READMEs and
       `docs/` wrong without failing. Compile their Kotlin examples, or compare signatures with the
       source.
-- [ ] `CHANGELOG.md` keeps the changes of 1.3.0 and 1.3.1 under `Unreleased`: no release step gives
-      them a version and a date, and `ci/release/validate-changes` rejects a release that edits it.
 
 ## Build
 

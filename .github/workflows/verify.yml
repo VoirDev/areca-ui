@@ -29,7 +29,7 @@ jobs:
     # request is always verified, because publication ships what it built. A push to main has no
     # pull request and is always verified.
     if: >-
-      startsWith(github.event.pull_request.head.ref, 'release/v') ||
+      startsWith(github.event.pull_request.head.ref, 'release/') ||
       !contains(github.event.pull_request.body || '', '[skip verify]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -74,9 +74,10 @@ jobs:
     # Skipped, with a successful conclusion, on every pull request that is not a same-repository
     # release pull request, so requiring this check blocks nothing else.
     if: >-
-      startsWith(github.event.pull_request.head.ref, 'release/v') &&
+      startsWith(github.event.pull_request.head.ref, 'release/') &&
       github.event.pull_request.head.repo.full_name == github.repository
-    # The publication includes the iOS targets, so the whole of it is built on macOS, in this one job.
+    # The publication includes the iOS targets, so the whole of the released library is
+    # built on macOS, in this one job.
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:

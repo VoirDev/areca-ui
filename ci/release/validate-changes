@@ -1,29 +1,34 @@
 #!/usr/bin/env bash
 #
-# Checks that release preparation changed exactly `VERSION`, to RELEASE_VERSION, and the `version`
-# of `.claude-plugin/plugin.json`, to a greater PLUGIN_VERSION.
+# Checks that release preparation changed exactly the `VERSION` file of LIBRARY, to RELEASE_VERSION,
+# its changelog, which must describe RELEASE_VERSION, and the `version` of
+# `.claude-plugin/plugin.json`, to a greater PLUGIN_VERSION.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
+source ci/release/library.sh
+select_library "${LIBRARY:?LIBRARY is required.}"
 
 : "${RELEASE_VERSION:?RELEASE_VERSION is required.}"
 : "${PLUGIN_VERSION:?PLUGIN_VERSION is required.}"
 
 manifest=".claude-plugin/plugin.json"
 
-written="$(tr -d '[:space:]' < VERSION)"
+written="$(tr -d '[:space:]' < "$version_file")"
 if [ "$written" != "$RELEASE_VERSION" ]; then
-  echo "VERSION holds '$written', not the resolved $RELEASE_VERSION." >&2
+  echo "$version_file holds '$written', not the resolved $RELEASE_VERSION." >&2
   exit 1
 fi
 
 changed="$(git status --porcelain --untracked-files=all | cut -c4- | LC_ALL=C sort)"
-expected="$(printf '%s\n' "$manifest" VERSION | LC_ALL=C sort)"
+expected="$(printf '%s\n' "$manifest" "$version_file" "$changelog" | LC_ALL=C sort)"
 if [ "$changed" != "$expected" ]; then
-  echo "Release preparation must change only VERSION and $manifest; it changed:" >&2
+  echo "Release preparation must change only $version_file, $changelog and $manifest; it changed:" >&2
   echo "$changed" >&2
   exit 1
 fi
+
+./ci/release/changelog notes "$changelog" "$RELEASE_VERSION" "" > /dev/null
 
 ./ci/release/validate-plugin-version
 

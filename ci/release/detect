@@ -2,47 +2,67 @@
 #
 # Decides whether a push to the default branch is a release to publish, and where its artifacts are.
 #
-# The pushed commit must be the merge of `release/vX.Y.Z` for the version in `VERSION`, from this
-# repository, and hold exactly the tree that pull request verified. Its artifacts come from the
-# newest successful Verify run of the pull request's head commit that still keeps them; publication
+# The library released is the one whose `VERSION` file the push changed; a push that only adds such a
+# file, for a library already published, releases nothing. The pushed commit must be the merge of that
+# library's release branch for the version in the file, from this repository, and hold exactly the
+# tree that pull request verified. Its artifacts come from the newest successful Verify run of the pull request's head commit that still keeps them; publication
 # never rebuilds, so when none does, the fix is re-running Verify on the release pull request.
 #
-# Outputs to GITHUB_OUTPUT: version, tag, should_publish and verify_run_id.
+# Input: BEFORE_SHA, the commit the default branch was at before the push.
+# Outputs to GITHUB_OUTPUT: library, version, tag, should_publish and verify_run_id.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
-: "${GITHUB_REPOSITORY:?}" "${GITHUB_SHA:?}" "${GITHUB_OUTPUT:?}"
+: "${GITHUB_REPOSITORY:?}" "${GITHUB_SHA:?}" "${GITHUB_OUTPUT:?}" "${BEFORE_SHA:?}"
+source ci/release/library.sh
 
-version="$(tr -d '[:space:]' < VERSION)"
+changed="$(git diff --name-only --diff-filter=M "$BEFORE_SHA" "$GITHUB_SHA" -- VERSION 'standalone/*/VERSION')"
+if [ -z "$changed" ]; then
+  echo "$GITHUB_SHA changes no released library's version; nothing to publish."
+  echo "should_publish=false" >> "$GITHUB_OUTPUT"
+  exit 0
+fi
+if [ "$(wc -l <<< "$changed")" -ne 1 ]; then
+  echo "$GITHUB_SHA changes the version of more than one library; each is released on its own:" >&2
+  echo "$changed" >&2
+  exit 1
+fi
+name="$(library_of_version_file "$changed")"
+select_library "$name"
+
+version="$(tr -d '[:space:]' < "$version_file")"
 if [[ "$version" == *-SNAPSHOT ]]; then
-  echo "$GITHUB_SHA sets VERSION to the development version $version, which is never published." >&2
-  echo "VERSION changes only through Prepare Release." >&2
+  echo "$GITHUB_SHA sets $version_file to the development version $version, which is never published." >&2
+  echo "A version changes only through Prepare Release." >&2
   exit 1
 fi
 if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "VERSION holds '$version', which is not MAJOR.MINOR.PATCH." >&2
+  echo "$version_file holds '$version', which is not MAJOR.MINOR.PATCH." >&2
   exit 1
 fi
 
+tag="$tag_prefix$version"
+
 # The merged release PR of exactly this version, from this repository.
 pull="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq "
-  [.[] | select(.merged_at != null and .head.ref == \"release/v$version\"
+  [.[] | select(.merged_at != null and .head.ref == \"release/$tag\"
     and .head.repo.full_name == \"$GITHUB_REPOSITORY\")] | first | select(. != null)
   | \"\(.number) \(.head.sha)\"")"
 if [ -z "$pull" ]; then
-  echo "$GITHUB_SHA changes VERSION but is not the merge of release/v$version." >&2
-  echo "VERSION changes only through Prepare Release." >&2
+  echo "$GITHUB_SHA changes $version_file but is not the merge of release/$tag." >&2
+  echo "A version changes only through Prepare Release." >&2
   exit 1
 fi
 read -r number head_sha <<< "$pull"
 echo "version=$version" >> "$GITHUB_OUTPUT"
-echo "tag=v$version" >> "$GITHUB_OUTPUT"
+echo "library=$library" >> "$GITHUB_OUTPUT"
+echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
 # The release is complete only with both the tag and the GitHub Release.
-if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null &&
-  gh release view "v$version" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-  echo "v$version is already tagged and released; nothing to publish."
+if git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null &&
+  gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+  echo "$tag is already tagged and released; nothing to publish."
   echo "should_publish=false" >> "$GITHUB_OUTPUT"
   exit 0
 fi
@@ -56,7 +76,7 @@ fi
 
 # The newest successful Verify run of that commit that still holds the artifacts.
 run_id="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs?event=pull_request&status=success&head_sha=$head_sha&per_page=100" \
-  --jq "[.workflow_runs[] | select(.head_branch == \"release/v$version\"
+  --jq "[.workflow_runs[] | select(.head_branch == \"release/$tag\"
     and .head_repository.full_name == \"$GITHUB_REPOSITORY\")] | max_by(.run_started_at) | .id // empty")"
 if [ -z "$run_id" ] || ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
   --jq '.artifacts[] | select(.name == "release-artifacts" and (.expired | not)) | .id' | grep -q .; then
@@ -64,6 +84,6 @@ if [ -z "$run_id" ] || ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/a
   exit 1
 fi
 
-echo "Publishing $version from PR #$number, artifacts of Verify run $run_id."
+echo "Publishing $library $version from PR #$number, artifacts of Verify run $run_id."
 echo "should_publish=true" >> "$GITHUB_OUTPUT"
 echo "verify_run_id=$run_id" >> "$GITHUB_OUTPUT"

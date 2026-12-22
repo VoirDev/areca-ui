@@ -49,6 +49,6 @@ Load the skill that fits the work; most changes to a component need all three co
   it.
 - `./ci/check-docs-coverage`, run by `./ci/verify`, fails when a public composable is not named in
   its module's README, in `skills/areca-ui-v1/` or, for foundation, in `docs/components.md`.
-- `.claude-plugin/plugin.json` has its own `version`, separate from `VERSION`. Every library release
+- `.claude-plugin/plugin.json` has its own `version`, separate from every `VERSION`. Every library release
   raises it (Prepare Release); a skills-only release raises it alone (Prepare Skills Release). Only
   those two workflows change it, and installs update only when it changes.

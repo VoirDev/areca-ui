@@ -6,12 +6,14 @@ on:
       - main
     paths:
       - VERSION
+      - standalone/*/VERSION
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-release
+  # One group per push: a shared group would drop the middle one of three releases merged in a row.
+  group: publish-release-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +26,7 @@ jobs:
       pull-requests: read
       actions: read
     outputs:
+      library: ${{ steps.release.outputs.library }}
       version: ${{ steps.release.outputs.version }}
       tag: ${{ steps.release.outputs.tag }}
       should_publish: ${{ steps.release.outputs.should_publish }}
@@ -42,6 +45,7 @@ jobs:
         id: release
         env:
           GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: ./ci/release/detect
 
   publish-github-packages:
@@ -50,8 +54,8 @@ jobs:
     if: needs.detect.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # Approval happens here: nothing is uploaded until a reviewer of the `release` environment
-    # approves the run.
+    # Merging the release pull request is what starts publication. Required reviewers set on the
+    # `release` environment would hold it here.
     environment: release
     permissions:
       actions: read
@@ -103,5 +107,37 @@ jobs:
       - name: Create tag and GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          LIBRARY: ${{ needs.detect.outputs.library }}
           RELEASE_TAG: ${{ needs.detect.outputs.tag }}
         run: ./ci/release/finalize release-artifacts
+
+  prune:
+    name: Delete replaced patches
+    # Last, so a failure here leaves a complete release behind and can be re-run alone.
+    needs:
+      - detect
+      - finalize
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout pushed commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Download kept release artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ needs.detect.outputs.verify_run_id }}
+        run: gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name release-artifacts --dir release-artifacts
+
+      - name: Delete the earlier patches of the released minor
+        env:
+          RELEASE_VERSION: ${{ needs.detect.outputs.version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: ./ci/release/prune-packages release-artifacts "$RELEASE_VERSION"

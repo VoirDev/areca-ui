@@ -19,7 +19,7 @@ left in a skill becomes code that does not compile.
 | `skills/` | Agents in **other** repositories | Rules, component choice, signatures, recipes. Ships as the `areca` plugin |
 | `CONTRIBUTING.md`, `docs/maintainers/` | Contributors, maintainers | Building, contracts, architecture, releases |
 | `.claude/skills/` | Agents in **this** repository | How to design, write and document Areca. Never ships as a plugin skill |
-| `CHANGELOG.md` | People updating | What changed and what to do about it |
+| `CHANGELOG.md`, one per library | People updating | What changed and what to do about it |
 | `TODO.md` | Contributors | Open work |
 
 State a rule once, in the place its reader looks, and link to it from elsewhere. `skills/` is the
@@ -92,17 +92,25 @@ the result. What it gets wrong is what the skill does not say clearly.
 
 ## Changelog
 
-Every change a user can notice adds an entry under `## Unreleased` in the same pull request.
+Every change a user can notice adds an entry under `## Unreleased` in the same pull request, in the
+changelog of its library: `CHANGELOG.md` for `ui/` and `flow/`, `standalone/<module>/CHANGELOG.md`
+for `icons` and `viewmodel`. The release gives the section its version and date and copies it to the
+GitHub Release, so write for someone deciding whether to update.
 
-- Sections, in this order: `Added`, `Fixed`, `Changed`, `Deprecated`, `Removed`, `Migrating`.
-- An entry starts with the module, names the declaration, and says what it does for the user:
+- Sections, in this order: `Migrating`, `Added`, `Changed`, `Fixed`, `Deprecated`, `Removed`.
+- An entry is one or two sentences: the declaration in bold, its module, what it does for the user,
+  and a link to the README section that explains it. Parameters, locals and behaviour in detail
+  belong in that README.
 
   ```markdown
-  - `foundation`: `ChipSize.touchTarget` sets the room a pressable `Chip` reserves around itself.
+  - **`SuggestionField`** (foundation): a text field that suggests recent and matching values, and
+    still accepts any typed text. [Usage](ui/foundation/README.md#fields)
   ```
 
+- A fix says what the user saw go wrong, not how the code was mended.
 - Whatever may need a change in an app — a removal, a different `Default`, a binary break — has an
   entry under `Migrating` with the old and the new code. A changed look says how to keep the old one.
+- One change, one entry: do not repeat a `Migrating` entry in another section.
 - Internal changes, tests and playground pages have no entry.
 
 ## TODO.md

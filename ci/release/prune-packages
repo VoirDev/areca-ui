@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Deletes the patches a release replaces from GitHub Packages.
+
+Usage: prune-packages [--dry-run] ARTIFACTS_DIR VERSION...
+
+Of each minor version only the last released patch stays: once 1.4.2 is released, 1.4.1 and 1.4.0 are
+deleted, and 1.3.1 stays. Each VERSION is such a release, and only lower patches of the same minor are
+deleted. Nothing else is: not a higher patch, not another minor, not a pre-release.
+
+The packages are the components in ARTIFACTS_DIR, which `ci/release/build-artifacts` kept: every
+module of the released library with its platform variants. A package that does not hold VERSION itself
+keeps its lower patches, so an unfinished release never replaces a finished one.
+
+`--dry-run` lists what would be deleted and deletes nothing. Rerunnable. GitHub can restore a deleted
+version for 30 days. Tags, GitHub Releases and changelogs are not touched.
+
+Environment: GITHUB_TOKEN, allowed to read and delete the packages, and GITHUB_REPOSITORY.
+"""
+
+import json
+import os
+import pathlib
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+GROUP = "dev.voir.areca"
+API = "https://api.github.com"
+PAGE_SIZE = 100
+RELEASE = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+
+
+def parse(version: str) -> "tuple[int, ...] | None":
+    """The three numbers of a release version; None for anything else."""
+    match = RELEASE.fullmatch(version)
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+def replaced(published: "list[str]", released: "list[str]") -> "list[str]":
+    """The published versions that a released one replaces, lowest first."""
+    found = set()
+    for release in released:
+        if release not in published:
+            continue
+        major, minor, patch = parse(release)
+        for version in published:
+            parts = parse(version)
+            if parts and parts[:2] == (major, minor) and parts[2] < patch:
+                found.add(version)
+    return sorted(found, key=parse)
+
+
+class Packages:
+    """The Maven packages of one organization."""
+
+    def __init__(self, organization: str, token: str, api: str = API):
+        self.root = f"{api}/orgs/{organization}/packages/maven"
+        self.token = token
+
+    def _request(self, method: str, url: str) -> bytes:
+        request = urllib.request.Request(url, method=method)
+        request.add_header("Authorization", f"Bearer {self.token}")
+        request.add_header("Accept", "application/vnd.github+json")
+        request.add_header("X-GitHub-Api-Version", "2022-11-28")
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.read()
+
+    def _versions_url(self, package: str) -> str:
+        return f"{self.root}/{urllib.parse.quote(package, safe='')}/versions"
+
+    def versions(self, package: str) -> "dict[str, int]":
+        """The id of every published version of a package."""
+        found, page = {}, 1
+        while True:
+            url = f"{self._versions_url(package)}?per_page={PAGE_SIZE}&page={page}"
+            listed = json.loads(self._request("GET", url))
+            found.update({version["name"]: version["id"] for version in listed})
+            if len(listed) < PAGE_SIZE:
+                return found
+            page += 1
+
+    def delete(self, package: str, version_id: int) -> None:
+        self._request("DELETE", f"{self._versions_url(package)}/{version_id}")
+
+
+def prune(packages: Packages, names: "list[str]", released: "list[str]", dry_run: bool) -> "list[str]":
+    """Deletes what the releases replace in every named package. Returns what failed."""
+    failures, count = [], 0
+    for name in names:
+        try:
+            published = packages.versions(name)
+        except (urllib.error.URLError, OSError) as error:
+            failures.append(f"{name}: its versions cannot be read: {error}")
+            continue
+        for version in replaced(list(published), released):
+            if not dry_run:
+                try:
+                    packages.delete(name, published[version])
+                except (urllib.error.URLError, OSError) as error:
+                    failures.append(f"{name}:{version} cannot be deleted: {error}")
+                    continue
+            count += 1
+            print(f"{'Would delete' if dry_run else 'Deleted'} {name}:{version}", flush=True)
+    print(f"{'Would delete' if dry_run else 'Deleted'} {count} versions in {len(names)} packages.")
+    return failures
+
+
+def main() -> int:
+    arguments = sys.argv[1:]
+    dry_run = "--dry-run" in arguments
+    arguments = [argument for argument in arguments if argument != "--dry-run"]
+    if len(arguments) < 2 or not all(parse(version) for version in arguments[1:]):
+        print("Usage: prune-packages [--dry-run] ARTIFACTS_DIR VERSION...", file=sys.stderr)
+        return 2
+    missing = [name for name in ("GITHUB_TOKEN", "GITHUB_REPOSITORY") if not os.environ.get(name)]
+    if missing:
+        print(f"Missing {' '.join(missing)}.", file=sys.stderr)
+        return 1
+
+    components = pathlib.Path(arguments[0]) / "maven" / GROUP.replace(".", "/")
+    names = sorted(f"{GROUP}.{path.name}" for path in components.iterdir() if path.is_dir())
+    packages = Packages(os.environ["GITHUB_REPOSITORY"].split("/")[0], os.environ["GITHUB_TOKEN"])
+    failures = prune(packages, names, arguments[1:], dry_run)
+    if failures:
+        print(f"The release is published, but old patches remain ({len(failures)}):", file=sys.stderr)
+        for failure in failures:
+            print(f"  - {failure}", file=sys.stderr)
+        print("Re-run this job once the token may read and delete the packages.", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -22,16 +22,21 @@ plugins {
     alias(libs.plugins.mavenPublish) apply false
 }
 
+/** Overrides the version of every module for a one-off build. */
+val releaseVersion: Provider<String> = providers.gradleProperty("releaseVersion")
+
+/** The version stated in a `VERSION` file; absent when there is no such file. */
+fun versionIn(file: RegularFile): Provider<String> =
+    providers.fileContents(file).asText.map(String::trim)
+
 /**
- * Version every module builds and publishes as.
+ * Version the design system, `ui/` and `flow/`, builds and publishes as.
  *
- * `VERSION` is the canonical source, and only the release workflow changes it. The `releaseVersion`
- * Gradle property overrides it for a one-off build; the release workflow passes it with the same
- * value, so the staged artifacts state their version explicitly.
+ * A module with a `VERSION` file of its own (`standalone/icons`, `standalone/viewmodel`) is a library
+ * released on its own schedule and takes its version from there. Only the release workflow changes
+ * these files.
  */
-val projectVersion = providers.gradleProperty("releaseVersion")
-    .orElse(providers.fileContents(layout.projectDirectory.file("VERSION")).asText.map(String::trim))
-    .get()
+val arecaVersion = versionIn(layout.projectDirectory.file("VERSION"))
 
 /**
  * Maven repository the release workflow stages publications in, under `build/release-staging`.
@@ -92,7 +97,10 @@ tasks.named("check") {
 
 allprojects {
     group = "dev.voir.areca"
-    version = projectVersion
+    version = releaseVersion
+        .orElse(versionIn(layout.projectDirectory.file("VERSION")))
+        .orElse(arecaVersion)
+        .get()
 }
 
 subprojects {

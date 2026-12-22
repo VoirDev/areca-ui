@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Turns a library's `Unreleased` changes into a release, and prints a release's notes.
+
+Usage: changelog release FILE VERSION DATE
+       changelog notes FILE VERSION BASE_URL
+
+`release` moves everything under `## Unreleased` of FILE to a new `## VERSION - DATE` section and
+leaves `Unreleased` empty. It fails, changing nothing, when there is nothing to release or VERSION
+already has a section.
+
+`notes` prints the section of VERSION for the GitHub Release. A relative link, which works only
+beside FILE, becomes a link under BASE_URL, the repository's files at the release's tag.
+"""
+
+import pathlib
+import posixpath
+import re
+import sys
+
+UNRELEASED = "Unreleased"
+
+
+class ChangelogError(Exception):
+    """The changelog does not hold what a release needs."""
+
+
+def section(text: str, title: str) -> "tuple[int, int, int]":
+    """Where the `## title` section starts, where its body starts, and where it ends."""
+    headings = list(re.finditer(rf"^## {re.escape(title)}(?: - .*)?\n", text, re.MULTILINE))
+    if len(headings) != 1:
+        raise ChangelogError(f"The changelog has {len(headings)} sections for {title}, not one.")
+    following = re.compile(r"^## ", re.MULTILINE).search(text, headings[0].end())
+    return headings[0].start(), headings[0].end(), following.start() if following else len(text)
+
+
+def body_of(text: str, title: str) -> str:
+    """The body of a section; fails when it lists no change."""
+    _, start, end = section(text, title)
+    body = text[start:end].strip()
+    if not re.search(r"^- ", body, re.MULTILINE):
+        raise ChangelogError(f"{title} lists no change, so there is nothing to release.")
+    return body
+
+
+def release(text: str, version: str, date: str) -> str:
+    """The changelog with its unreleased changes released as VERSION."""
+    if re.search(rf"^## {re.escape(version)}(\s|$)", text, re.MULTILINE):
+        raise ChangelogError(f"The changelog already has a section for {version}.")
+    body = body_of(text, UNRELEASED)
+    start, _, end = section(text, UNRELEASED)
+    rest = text[end:]
+    return (
+        f"{text[:start]}## {UNRELEASED}\n\n## {version} - {date}\n\n{body}\n" + (f"\n{rest}" if rest else "")
+    )
+
+
+def notes(text: str, version: str, directory: str, base_url: str) -> str:
+    """The body of VERSION's section, its relative links made absolute."""
+
+    def absolute(match: "re.Match[str]") -> str:
+        target = match.group(1)
+        if re.match(r"[a-z]+:|#", target):
+            return match.group(0)
+        path, _, anchor = target.partition("#")
+        path = posixpath.normpath(posixpath.join(directory, path))
+        return f"]({base_url}/{path}{'#' + anchor if anchor else ''})"
+
+    return re.sub(r"\]\(([^)\s]+)\)", absolute, body_of(text, version))
+
+
+def main() -> int:
+    if len(sys.argv) != 5 or sys.argv[1] not in ("release", "notes"):
+        print(__doc__.split("\n\n")[1], file=sys.stderr)
+        return 2
+    command, name, version, last = sys.argv[1:]
+    file = pathlib.Path(name)
+    try:
+        if command == "release":
+            file.write_text(release(file.read_text(), version, last))
+        else:
+            print(notes(file.read_text(), version, posixpath.dirname(name), last))
+    except ChangelogError as error:
+        print(f"{name}: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -44,16 +44,16 @@ ArecaUsername=<your GitHub user name>
 ArecaPassword=<a classic token with read:packages>
 ```
 
-**2. Add the dependency.** The latest version is on the
-[Releases](https://github.com/VoirDev/areca-ui/releases) page; keep every Areca artifact on the
-same version.
+**2. Add the dependency.** The latest versions are on the
+[Releases](https://github.com/VoirDev/areca-ui/releases) page. Keep `foundation` and the other
+theme-bound artifacts on one version; `icons` and `viewmodel` each have their own.
 
 ```kotlin
 kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation("dev.voir.areca:foundation:<version>")
-            implementation("dev.voir.areca:icons:<version>") // optional: ArecaIcons.*
+            implementation("dev.voir.areca:icons:<icons version>") // optional: ArecaIcons.*
         }
     }
 }

@@ -16,6 +16,9 @@ echo "==> Building and checking every module"
 # release version.
 ./gradlew build --no-daemon
 
+echo "==> Testing the release scripts"
+python3 -m unittest discover --start-directory ci/release/tests
+
 echo "==> Checking that the docs cover every public component"
 # Each public composable must be named in its module's README, in the `areca-ui-v1` skill and, for
 # foundation, in `docs/components.md`. Reads the API dumps `build` has just checked.

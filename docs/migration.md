@@ -59,8 +59,9 @@ started](getting-started.md#add-the-repository) has the details and the CI setup
 
 ### Coordinates
 
-The group is still `dev.voir.areca`. Every Areca artifact is released together: use one version
-for all of them.
+The group is still `dev.voir.areca`. `foundation` and every artifact that needs the theme are
+released together: use one version for all of them. `icons` and `viewmodel` are released on their
+own, each with its own version.
 
 | 1.0.0 artifact | 1.x artifact | Note |
 | --- | --- | --- |
@@ -89,11 +90,12 @@ areca-viewModel = { module = "dev.voir.areca:viewModel", version = "1.0.0" }
 
 # 1.x
 [versions]
-areca = "1.1.0"
+areca = "1.3.1"
+areca-viewmodel = "1.3.1"
 
 [libraries]
 areca-foundation = { module = "dev.voir.areca:foundation", version.ref = "areca" }
-areca-viewmodel = { module = "dev.voir.areca:viewmodel", version.ref = "areca" }
+areca-viewmodel = { module = "dev.voir.areca:viewmodel", version.ref = "areca-viewmodel" }
 ```
 
 Then remove `libs.areca.components`, `libs.areca.fields` and `libs.areca.table` from every

@@ -1,78 +1,175 @@
-#!/usr/bin/env bash
-#
-# Publishes the kept release artifacts to GitHub Packages unchanged.
-#
-# Usage: publish-github-packages ARTIFACTS_DIR
-#
-# ARTIFACTS_DIR is what `ci/release/build-artifacts` kept. Every file is checked against the kept
-# manifest, then uploaded with a PUT to this repository's Maven registry, as a Maven client deploys.
-# Gradle is not involved: its publish tasks rebuild, and publication ships only what the release pull
-# request built. The registry keeps the version listing, so no `maven-metadata.xml` is uploaded.
-#
-# Rerunnable: a file the registry already serves is compared with the kept one and skipped when they
-# are identical, so a rerun completes a partial upload. A file that differs fails the run; a
-# published version is never overwritten.
-#
-# Environment: RELEASE_VERSION, GITHUB_TOKEN (with `packages: write`), and the GITHUB_ACTOR and
-# GITHUB_REPOSITORY of the run.
-set -euo pipefail
+#!/usr/bin/env python3
+"""Publishes the kept release artifacts to GitHub Packages unchanged.
 
-artifacts="$(cd "${1:?Usage: publish-github-packages ARTIFACTS_DIR}" && pwd)"
+Usage: publish-github-packages ARTIFACTS_DIR
 
-missing=()
-for name in RELEASE_VERSION GITHUB_TOKEN GITHUB_ACTOR GITHUB_REPOSITORY; do
-  if [ -z "${!name:-}" ]; then
-    missing+=("$name")
-  fi
-done
-if [ "${#missing[@]}" -gt 0 ]; then
-  echo "Missing ${missing[*]}." >&2
-  exit 1
-fi
+ARTIFACTS_DIR is what `ci/release/build-artifacts` kept. Every file is checked against the kept
+manifest, then uploaded with a PUT to this repository's Maven registry, as a Maven client deploys.
+Gradle is not involved: its publish tasks rebuild, and publication ships only what the release pull
+request built. The registry keeps the version listing and the checksums, so neither is uploaded.
 
-registry="https://maven.pkg.github.com/$GITHUB_REPOSITORY"
+Components upload side by side, the files of one component in order, so no two requests create the
+same version at once.
 
-echo "==> Checking the kept artifacts against their manifest"
-kept_version="$(tr -d '[:space:]' < "$artifacts/VERSION")"
-if [ "$kept_version" != "$RELEASE_VERSION" ]; then
-  echo "The kept artifacts are $kept_version, not $RELEASE_VERSION." >&2
-  exit 1
-fi
-(cd "$artifacts" && shasum -a 256 --check --quiet SHA256SUMS)
-listed="$(wc -l < "$artifacts/SHA256SUMS" | tr -d ' ')"
-present="$(cd "$artifacts" && find maven -type f | wc -l | tr -d ' ')"
-if [ "$listed" != "$present" ]; then
-  echo "The manifest lists $listed files, but $present are present." >&2
-  exit 1
-fi
+Rerunnable: a file the registry already serves is compared with the kept one and skipped when they
+are identical, so a rerun completes a partial upload. A file that differs fails the run; a published
+version is never overwritten. A request that fails on the network or in the registry is retried.
 
-work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+Environment: RELEASE_VERSION, GITHUB_TOKEN (with `packages: write`), and the GITHUB_ACTOR and
+GITHUB_REPOSITORY of the run.
+"""
 
-# The credentials go to curl in a config file, so the token never appears in a command line.
-curl_config="$work/curl.config"
-(umask 077 && printf 'user = "%s:%s"\n' "$GITHUB_ACTOR" "$GITHUB_TOKEN" > "$curl_config")
+import base64
+import concurrent.futures
+import hashlib
+import http.client
+import os
+import pathlib
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
 
-echo "==> Uploading $RELEASE_VERSION to $registry"
-uploaded=0
-skipped=0
-while IFS= read -r file; do
-  path="${file#maven/}"
-  remote="$work/remote"
-  status="$(curl --config "$curl_config" --silent --location --output "$remote" --write-out '%{http_code}' \
-    "$registry/$path" || true)"
-  if [ "$status" = 200 ]; then
-    if ! cmp -s "$remote" "$artifacts/$file"; then
-      echo "$path is already published with different content; a version is never overwritten." >&2
-      exit 1
-    fi
-    skipped=$((skipped + 1))
-    continue
-  fi
+PARALLEL_COMPONENTS = 8
+ATTEMPTS = 5
+TIMEOUT_SECONDS = 120
+RETRIED_STATUSES = {408, 429, 500, 502, 503, 504}
 
-  curl --config "$curl_config" --silent --show-error --fail-with-body \
-    --upload-file "$artifacts/$file" "$registry/$path"
-  uploaded=$((uploaded + 1))
-done < <(cd "$artifacts" && find maven -type f | LC_ALL=C sort)
 
-echo "Uploaded $uploaded files; $skipped were already published unchanged."
+class PublishError(Exception):
+    """The release cannot be published as it is; retrying would not help."""
+
+
+class Registry:
+    """The Maven registry of one repository."""
+
+    def __init__(self, url: str, actor: str, token: str, retry_delay: float = 2.0):
+        self.url = url
+        self.authorization = "Basic " + base64.b64encode(f"{actor}:{token}".encode()).decode()
+        self.retry_delay = retry_delay
+        self.stopped = threading.Event()
+
+    def _request(self, method: str, path: str, body: "bytes | None" = None) -> "tuple[int, bytes, str]":
+        """The status, body and Retry-After of one request."""
+        request = urllib.request.Request(f"{self.url}/{path}", data=body, method=method)
+        # Unredirected: a download redirects to storage on another host, which must not get the token.
+        request.add_unredirected_header("Authorization", self.authorization)
+        if body is not None:
+            request.add_header("Content-Type", "application/octet-stream")
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+                return response.status, response.read(), ""
+        except urllib.error.HTTPError as error:
+            with error:
+                return error.code, error.read(), error.headers.get("Retry-After") or ""
+
+    def publish(self, path: str, content: bytes) -> bool:
+        """Uploads one file. Returns whether it was uploaded, not found published already."""
+        for attempt in range(1, ATTEMPTS + 1):
+            if self.stopped.is_set():
+                raise PublishError("stopped after another file failed")
+            retry_after = ""
+            try:
+                # Every attempt looks first: an upload whose answer was lost may have succeeded.
+                status, served, retry_after = self._request("GET", path)
+                if status == 200:
+                    if served != content:
+                        raise PublishError(
+                            f"{path} is already published with different content; "
+                            "a version is never overwritten."
+                        )
+                    return False
+                if status not in RETRIED_STATUSES:
+                    status, answer, retry_after = self._request("PUT", path, content)
+                    if 200 <= status < 300:
+                        return True
+                    if status not in RETRIED_STATUSES:
+                        text = answer.decode(errors="replace").strip()[:500]
+                        raise PublishError(f"{path} was refused with HTTP {status}: {text}")
+                problem = f"HTTP {status}"
+            except (OSError, http.client.HTTPException) as error:
+                problem = str(error) or type(error).__name__
+            if attempt == ATTEMPTS:
+                raise PublishError(f"{path} failed {ATTEMPTS} times, last with {problem}.")
+            delay = float(retry_after) if retry_after.isdigit() else self.retry_delay * 2 ** (attempt - 1)
+            print(f"{path}: {problem}; retrying in {delay:g}s.", flush=True)
+            self.stopped.wait(delay)
+        raise AssertionError("unreachable")
+
+
+def check_kept(artifacts: pathlib.Path, version: str) -> "list[str]":
+    """The kept files, relative to ARTIFACTS_DIR, once they match VERSION and SHA256SUMS exactly."""
+    kept_version = (artifacts / "VERSION").read_text().strip()
+    if kept_version != version:
+        raise PublishError(f"The kept artifacts are {kept_version}, not {version}.")
+    listed = {}
+    for line in (artifacts / "SHA256SUMS").read_text().splitlines():
+        digest, name = line.split(maxsplit=1)
+        listed[name] = digest
+    present = {
+        path.relative_to(artifacts).as_posix() for path in (artifacts / "maven").rglob("*") if path.is_file()
+    }
+    if not listed or set(listed) != present:
+        raise PublishError(f"The manifest lists {len(listed)} files, but {len(present)} are present.")
+    for name, digest in listed.items():
+        if hashlib.sha256((artifacts / name).read_bytes()).hexdigest() != digest:
+            raise PublishError(f"{name} does not match its kept checksum.")
+    return sorted(listed)
+
+
+def publish(artifacts: pathlib.Path, version: str, registry: Registry) -> "tuple[int, int]":
+    """Publishes every kept file. Returns how many were uploaded and how many already were."""
+    components: "dict[str, list[str]]" = {}
+    for name in check_kept(artifacts, version):
+        components.setdefault(name.rsplit("/", 1)[0], []).append(name)
+
+    def publish_component(names: "list[str]") -> "list[bool]":
+        try:
+            return [
+                registry.publish(name[len("maven/"):], (artifacts / name).read_bytes()) for name in names
+            ]
+        except BaseException:
+            registry.stopped.set()
+            raise
+
+    failures = []
+    results: "list[bool]" = []
+    with concurrent.futures.ThreadPoolExecutor(PARALLEL_COMPONENTS) as pool:
+        futures = [pool.submit(publish_component, names) for names in components.values()]
+        for done, future in enumerate(concurrent.futures.as_completed(futures), start=1):
+            try:
+                results += future.result()
+                print(f"{done}/{len(components)} components done.", flush=True)
+            except PublishError as error:
+                failures.append(str(error))
+    if failures:
+        raise PublishError(failures[0])
+    return results.count(True), results.count(False)
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print("Usage: publish-github-packages ARTIFACTS_DIR", file=sys.stderr)
+        return 2
+    names = ("RELEASE_VERSION", "GITHUB_TOKEN", "GITHUB_ACTOR", "GITHUB_REPOSITORY")
+    missing = [name for name in names if not os.environ.get(name)]
+    if missing:
+        print(f"Missing {' '.join(missing)}.", file=sys.stderr)
+        return 1
+    version, token, actor, repository = (os.environ[name] for name in names)
+    url = f"https://maven.pkg.github.com/{repository}"
+    print(f"==> Uploading {version} to {url}", flush=True)
+    started = time.monotonic()
+    try:
+        uploaded, skipped = publish(pathlib.Path(sys.argv[1]), version, Registry(url, actor, token))
+    except PublishError as error:
+        print(error, file=sys.stderr)
+        return 1
+    seconds = time.monotonic() - started
+    print(f"Uploaded {uploaded} files in {seconds:.0f}s; {skipped} were already published unchanged.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

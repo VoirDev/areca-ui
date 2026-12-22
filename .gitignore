@@ -38,3 +38,6 @@ release-artifacts/
 # Personal Claude Code files
 .claude/settings.local.json
 .claude/worktrees/
+
+# Python
+__pycache__/

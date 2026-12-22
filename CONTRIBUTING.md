@@ -57,8 +57,8 @@ Run the showcase application:
 ./ci/verify
 ```
 
-It builds and checks every module for every target, checks that the docs cover every public
-component, and confirms the libraries still publish.
+It builds and checks every module for every target, tests the release scripts, checks that the docs
+cover every public component, and confirms the libraries still publish.
 
 The Verify workflow runs it on every pull request to `main` and on every push to `main`. Only the
 run on `main` saves the Gradle cache (dependencies and build outputs); a pull request starts from it
@@ -112,7 +112,9 @@ A change to a published module's public API or behaviour updates, in the same pu
 - [docs/components.md](docs/components.md), for a foundation component;
 - the Agent Skills in [`skills/`](skills) — `areca-ui-v1` for UI modules, `areca-viewmodel-v1` for
   `viewmodel`. Edit them in `skills/` only; `.agents/skills/` and `.claude/skills/` hold symlinks;
-- [CHANGELOG.md](CHANGELOG.md), under `Unreleased`.
+- the changelog of its library, under `Unreleased`: [CHANGELOG.md](CHANGELOG.md), or the one beside
+  the module for [icons](standalone/icons/CHANGELOG.md) and
+  [viewmodel](standalone/viewmodel/CHANGELOG.md).
 
 `ci/check-docs-coverage` (part of `ci/verify`) fails when a public composable is not named in its
 module's README, in the `areca-ui-v1` skill, and — for foundation — in the catalogue. It checks

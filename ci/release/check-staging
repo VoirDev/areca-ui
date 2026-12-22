@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Checks a staged Maven repository before the release keeps it.
 
-Usage: check-staging STAGING_DIR VERSION COORDINATES_FILE
+Usage: check-staging STAGING_DIR VERSION COORDINATES_FILE ARTIFACT...
+
+The root components staged must be exactly the ARTIFACTs, the modules of the library being released.
 
 Every component under `dev/voir/areca` must be at VERSION, carry a POM with its checksums, and,
 unless it is a POM-only component, carry the sources and javadoc jars every release ships. Every
@@ -23,6 +25,7 @@ CHECKSUMS = (".md5", ".sha1")
 
 def main() -> int:
     staging, version, coordinates_file = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+    expected = set(sys.argv[4:])
     if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
         print(f"{version} is not a release MAJOR.MINOR.PATCH; a snapshot is never staged.", file=sys.stderr)
         return 1
@@ -81,8 +84,11 @@ def main() -> int:
             if "url" not in component:
                 roots.append(f"{GROUP}:{artifact}:{version}")
 
-    if not roots:
-        failures.append("No root component was staged.")
+    staged = {root.split(":")[1] for root in roots}
+    for artifact in sorted(expected - staged):
+        failures.append(f"{artifact} belongs to the release but was not staged.")
+    for artifact in sorted(staged - expected):
+        failures.append(f"{artifact} was staged but does not belong to the release.")
 
     if failures:
         print(f"The staged release repository is not publishable ({len(failures)}):", file=sys.stderr)

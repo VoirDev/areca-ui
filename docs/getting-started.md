@@ -65,15 +65,18 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation("dev.voir.areca:foundation:<version>")
-            implementation("dev.voir.areca:icons:<version>") // optional: ArecaIcons.*
+            implementation("dev.voir.areca:icons:<icons version>") // optional: ArecaIcons.*
         }
     }
 }
 ```
 
 The released versions are listed on the repository's
-[GitHub Releases](https://github.com/VoirDev/areca-ui/releases). Every Areca module is released
-together, so use one version for all of them.
+[GitHub Releases](https://github.com/VoirDev/areca-ui/releases). Of each minor version only the last
+patch stays available: once 1.4.2 is out, 1.4.1 can no longer be downloaded. The theme-bound modules —
+`foundation`, `charts` and the other `ui` and `flow` artifacts — are released together, so use one
+version for all of them. `icons` and `viewmodel` are released on their own, each with its own
+version.
 
 Each icon is an extension property on `ArecaIcons`, imported one by one:
 

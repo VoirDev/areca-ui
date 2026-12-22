@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 #
-# Commits the version change, `VERSION` and the plugin manifest's `version`, on `release/vX.Y.Z`,
-# pushes it and opens the release pull request.
+# Commits the release of LIBRARY, its `VERSION` file, its changelog and the plugin manifest's
+# `version`, on its release branch (`release/vX.Y.Z`, `release/icons-vX.Y.Z`), pushes it and opens the release pull
+# request.
 #
 # Rerunnable: an existing branch for the same version is kept as it is, never force-pushed, and an
 # existing pull request is updated instead of duplicated. A branch holding another version fails.
@@ -9,6 +10,8 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
+source ci/release/library.sh
+select_library "${LIBRARY:?LIBRARY is required.}"
 
 : "${RELEASE_VERSION:?RELEASE_VERSION is required.}"
 : "${RELEASE_TYPE:?RELEASE_TYPE is required.}"
@@ -17,17 +20,18 @@ cd "$(dirname "$0")/../.."
 : "${RELEASE_BOT_NAME:?RELEASE_BOT_NAME is required.}"
 : "${RELEASE_BOT_EMAIL:?RELEASE_BOT_EMAIL is required.}"
 
-branch="release/v$RELEASE_VERSION"
-title="Release v$RELEASE_VERSION"
+tag="$tag_prefix$RELEASE_VERSION"
+branch="release/$tag"
+title="Release $release_name$RELEASE_VERSION"
 
 git config user.name "$RELEASE_BOT_NAME"
 git config user.email "$RELEASE_BOT_EMAIL"
 
 if git ls-remote --exit-code --heads origin "refs/heads/$branch" > /dev/null; then
   git fetch --no-tags origin "refs/heads/$branch"
-  existing="$(git show FETCH_HEAD:VERSION | tr -d '[:space:]')"
+  existing="$(git show FETCH_HEAD:$version_file | tr -d '[:space:]')"
   if [ "$existing" != "$RELEASE_VERSION" ]; then
-    echo "$branch exists but its VERSION is '$existing'. Resolve the branch by hand." >&2
+    echo "$branch exists but its $version_file states '$existing'. Resolve the branch by hand." >&2
     exit 1
   fi
   existing_plugin="$(git show FETCH_HEAD:.claude-plugin/plugin.json |
@@ -36,10 +40,10 @@ if git ls-remote --exit-code --heads origin "refs/heads/$branch" > /dev/null; th
     echo "$branch exists but its plugin version is '$existing_plugin'. Resolve the branch by hand." >&2
     exit 1
   fi
-  echo "$branch already exists with VERSION $RELEASE_VERSION; it is left unchanged."
+  echo "$branch already exists with version $RELEASE_VERSION; it is left unchanged."
 else
   git switch --create "$branch"
-  git add VERSION .claude-plugin/plugin.json
+  git add "$version_file" "$changelog" .claude-plugin/plugin.json
   git commit --message "$title"
   git push origin "refs/heads/$branch"
 fi
@@ -51,13 +55,13 @@ else
 fi
 
 body="$(cat <<EOF
-Releases \`$RELEASE_VERSION\`, $reason.
+Releases \`$library\` \`$RELEASE_VERSION\`, $reason.
 
-This pull request changes only \`VERSION\` and the \`version\` of \`.claude-plugin/plugin.json\`,
-which every library release raises by the same kind, here to \`$PLUGIN_VERSION\`. Verify checks the whole repository, and **Build release artifacts** builds, inspects and
-keeps every publication for GitHub Packages. Merging publishes those
-kept artifacts unchanged, after approval in the \`release\` environment, then tags \`v$RELEASE_VERSION\`
-and creates the GitHub Release.
+This pull request changes only \`$version_file\`, \`$changelog\`, where the unreleased changes get
+this version, and the \`version\` of \`.claude-plugin/plugin.json\`, which every library release raises
+by the same kind, here to \`$PLUGIN_VERSION\`. Verify checks the whole repository, and **Build release artifacts** builds, inspects and keeps the publications of this
+library alone. Merging publishes those kept artifacts unchanged to GitHub Packages, then tags
+\`$tag\` and creates the GitHub Release from the changelog.
 EOF
 )"
 

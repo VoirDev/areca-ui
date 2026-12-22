@@ -17,6 +17,10 @@ The top level answers one question: what does this code need in order to be usef
 has exactly one theme to set up. It carries `compose-runtime`, `compose-foundation` and `compose-ui`
 as API dependencies and nothing else.
 
+`ui` and `flow` are released together at the version in the root `VERSION`. Each `standalone` module
+is a library of its own: it holds its version in its own `VERSION` file and is released only when it
+changes. See [releasing.md](releasing.md).
+
 `datetime` is its own module because it puts `kotlinx-datetime` on its API; an application that
 draws no dates does not take that dependency.
 

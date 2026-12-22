@@ -24,7 +24,7 @@ rules and recipes.
 ```kotlin
 commonMain.dependencies {
     implementation("dev.voir.areca:foundation:<version>")
-    implementation("dev.voir.areca:charts:<version>")   // one line per module the app uses, all at one version
+    implementation("dev.voir.areca:charts:<version>")   // one line per module the app uses, at foundation's version
 }
 ```
 
@@ -54,7 +54,9 @@ commonMain.dependencies {
 
 ## Cross-module rules
 
-- **One version.** Every Areca artifact is released together; keep them all at the same version.
+- **One version for everything on the theme.** `foundation` and every artifact that passes it on, and
+  `crop`, are released together; keep them at the same version. `icons` and `viewmodel` are released
+  on their own: each has its own version, which need not match.
 - **One theme.** Every module except `icons` reads `ArecaTheme`; the app's single
   `ArecaThemeProvider` at the root covers them all.
 - **Module locals are not seeded.** `ArecaThemeProvider` lives in `foundation` and seeds only
