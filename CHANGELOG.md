@@ -10,6 +10,8 @@ deprecated, and may change a default or a look. What an app has to act on comes 
 
 ## Unreleased
 
+## 1.3.2 - 2026-12-22
+
 ### Migrating
 
 - Rebuild libraries of your own that use `ColumnChartSegment` (charts): it takes a new `dashed`
