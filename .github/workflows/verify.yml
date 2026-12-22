@@ -1,10 +1,6 @@
 name: Verify
 
 on:
-  # A run on main fills the Gradle cache that pull requests read; nothing else writes it.
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
@@ -18,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: verify-${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -26,8 +22,7 @@ jobs:
     name: Build and check whole repository
     # Evaluated on the job rather than the workflow: a skipped job still reports success, which keeps
     # the required check resolvable. Removing the marker and editing the PR re-runs it. A release pull
-    # request is always verified, because publication ships what it built. A push to main has no
-    # pull request and is always verified.
+    # request is always verified, because publication ships what it built.
     if: >-
       startsWith(github.event.pull_request.head.ref, 'release/') ||
       !contains(github.event.pull_request.body || '', '[skip verify]')
@@ -52,8 +47,9 @@ jobs:
           # proprietary and only unconditionally free for public repositories — switch to it
           # deliberately, not by inheriting a default.
           cache-provider: basic
-          # Only the default branch writes the cache, so a pull request cannot poison it.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          # A pull request saves its own cache, for its later runs: GitHub keeps it out of reach of
+          # every other pull request and of main.
+          cache-read-only: false
 
       - name: Verify whole repository
         run: ./ci/verify

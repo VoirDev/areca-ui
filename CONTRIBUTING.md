@@ -60,9 +60,9 @@ Run the showcase application:
 It builds and checks every module for every target, tests the release scripts, checks that the docs
 cover every public component, and confirms the libraries still publish.
 
-The Verify workflow runs it on every pull request to `main` and on every push to `main`. Only the
-run on `main` saves the Gradle cache (dependencies and build outputs); a pull request starts from it
-and reuses the outputs of everything it does not change.
+The Verify workflow runs it on every pull request to `main`. Nothing runs again after a merge, so a
+commit pushed straight to `main` is first checked by the next pull request. A pull request saves its
+own Gradle cache (dependencies and build outputs), which its later runs reuse.
 
 That run is on Linux, so it does not compile the iOS targets; only a release pull request is built on
 macOS. A contributor without a Mac says in the pull request that iOS was not built, and a maintainer
