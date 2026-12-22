@@ -10,6 +10,11 @@ deprecated, and may change a default or a look. What an app has to act on comes 
 
 ## Unreleased
 
+### Migrating
+
+- Rebuild libraries of your own that use `ColumnChartSegment` (charts): it takes a new `dashed`
+  parameter. Calls compile unchanged.
+
 ### Added
 
 - **`ColumnChartSegment(dashed = true)`** (charts): draws a part of a bar that is still expected as a
