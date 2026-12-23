@@ -512,6 +512,7 @@ Every foundation family, by intent. Signatures, overloads and packages:
 | Icon that is on or off — favourite, pin, mute | `IconToggleButton(checked, onCheckedChange, imageVector, contentDescription, checkedImageVector = …)`; in a top bar `FavoriteAction` |
 | Link; prompt plus link | `TextLink`; `TextLinkPrompt` ("No account? Sign up") |
 | Text; title with supporting line; masked value | `Text(…, variant, color)`; `Heading(title, supportive)`; `SensitiveText` |
+| A short centred or side text that would end in a lone word — a hint, a footer | `Modifier.balancedText(alignment)`, last in the modifier; never with `maxLines` |
 | Money or a quantity with its symbol; hidden balance; hero figure on one line | `AmountText(Amount(whole, fraction, symbol = …))`; `masked = true`; `autoSize = TextAutoSize.StepBased(…)` (any `Text` takes `autoSize` too, with `maxLines = 1`) |
 | Icon; icon on a tinted tile; disclosure arrow | `Icon`; `FeaturedIcon`; `Chevron` (`ListItemChevron` in a row) |
 | Labelled input with hint or error | `FieldGroup(label, assistive, error) { field -> TextField(…, field = field) }` |

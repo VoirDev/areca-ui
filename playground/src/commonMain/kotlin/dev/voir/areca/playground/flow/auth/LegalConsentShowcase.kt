@@ -74,6 +74,11 @@ fun LegalConsentShowcase() = ShowcaseScaffold(
             options = ConsentAlignment.entries,
             optionLabel = { it.label },
         )
+        val balanced by booleanControl(
+            key = "balanced",
+            default = true,
+            description = "Lines of about the same length, so no word is left alone.",
+        )
 
         preview {
             var pressed by remember { mutableStateOf<String?>(null) }
@@ -91,6 +96,7 @@ fun LegalConsentShowcase() = ShowcaseScaffold(
                         sentence = sentence,
                         termsLabel = termsLabel,
                         privacyLabel = privacyLabel,
+                        balanced = balanced,
                     )
                 } else {
                     Text(

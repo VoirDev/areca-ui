@@ -40,6 +40,8 @@ import androidx.compose.ui.semantics.heading as headingRole
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import dev.voir.areca.modifier.balancedText
+import dev.voir.areca.modifier.thenIf
 
 /**
  * Metrics and typography of a [Fallback].
@@ -54,6 +56,9 @@ import androidx.compose.foundation.layout.height
  * @property titleTextStyle Style given to the heading.
  * @property actionGap Space between the text and the way out; defaults to [gap].
  * @property captionTextStyle Style given to the caption.
+ * @property balanced Whether the title and the body of the [Fallback] that takes them as words wrap into
+ *   lines of about the same length, as [dev.voir.areca.modifier.balancedText] does. Texts passed in
+ *   slots are the caller's to balance.
  */
 @Immutable
 public data class FallbackSize(
@@ -63,6 +68,7 @@ public data class FallbackSize(
     public val titleTextStyle: TextStyle,
     public val captionTextStyle: TextStyle,
     public val actionGap: Dp = gap,
+    public val balanced: Boolean = true,
 ) {
     /** The theme's default [FallbackSize], and [default] for building a variation on it. */
     public companion object {
@@ -80,6 +86,9 @@ public data class FallbackSize(
          * @param titleTextStyle Style given to the heading.
          * @param captionTextStyle Style given to the caption.
          * @param actionGap Space between the text and the way out.
+         * @param balanced Whether the title and the body of the [Fallback] that takes them as words wrap into
+         *   lines of about the same length, as [dev.voir.areca.modifier.balancedText] does. Texts passed in
+         *   slots are the caller's to balance.
          * @return Metrics for a fallback.
          */
         @Composable
@@ -94,6 +103,7 @@ public data class FallbackSize(
                 textAlign = TextAlign.Center,
             ),
             actionGap: Dp = gap,
+            balanced: Boolean = true,
         ): FallbackSize = FallbackSize(
             padding = padding,
             gap = gap,
@@ -101,6 +111,7 @@ public data class FallbackSize(
             titleTextStyle = titleTextStyle,
             captionTextStyle = captionTextStyle,
             actionGap = actionGap,
+            balanced = balanced,
         )
     }
 }
@@ -342,8 +353,10 @@ public fun Fallback(
                 )
             }
         },
-        heading = { Text(title) },
-        body = body?.let { line -> { Text(line) } },
+        heading = { Text(title, modifier = Modifier.thenIf(size.balanced) { balancedText(horizontalAlignment) }) },
+        body = body?.let { line ->
+            { Text(line, modifier = Modifier.thenIf(size.balanced) { balancedText(horizontalAlignment) }) }
+        },
         content = if (actionText != null && onAction != null) {
             {
                 Button(

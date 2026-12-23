@@ -96,6 +96,7 @@ with white cards by default (`SurfaceLayout.Grouped`), or a white page with grey
 | Hold the place of something that is not text — an avatar, a thumbnail, a card | `SkeletonBlock`; a region of them, announced once, `SkeletonGroup` |
 | Show a loading face without a flash on a fast load | `rememberSettledLoading(loading)` |
 | Show a status label; a count; a dot | `Badge`; `NotificationBadge`; `IndicatorDot` |
+| Keep a short text from ending in a lone word | [`Modifier.balancedText()`](../ui/foundation/README.md#text) |
 | Show a figure; a block of figures | `Stat`; `StatGrid` |
 | Show a chart | [charts](../ui/charts/README.md) |
 | Show a person | `Avatar` |

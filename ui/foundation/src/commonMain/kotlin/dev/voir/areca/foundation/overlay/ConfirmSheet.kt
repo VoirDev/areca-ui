@@ -43,6 +43,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.unit.dp
+import dev.voir.areca.modifier.balancedText
+import dev.voir.areca.modifier.thenIf
 
 /**
  * Colors and shapes of a [ConfirmSheet].
@@ -147,6 +149,8 @@ public data class ConfirmSheetStyle(
  * @property actionsGap Space above the confirming button.
  * @property buttonGap Space between the two buttons.
  * @property button Size of both buttons.
+ * @property balanced Whether the title and the description wrap into lines of about the same length,
+ *   as [dev.voir.areca.modifier.balancedText] does.
  */
 @Immutable
 public data class ConfirmSheetSize(
@@ -165,6 +169,7 @@ public data class ConfirmSheetSize(
     public val actionsGap: Dp,
     public val buttonGap: Dp,
     public val button: ButtonSize,
+    public val balanced: Boolean = true,
 ) {
     /** The theme's default [ConfirmSheetSize], and [default] for building a variation on it. */
     public companion object {
@@ -191,6 +196,8 @@ public data class ConfirmSheetSize(
          * @param actionsGap Space above the confirming button.
          * @param buttonGap Space between the two buttons.
          * @param button Size of both buttons.
+         * @param balanced Whether the title and the description wrap into lines of about the same length,
+         *   as [dev.voir.areca.modifier.balancedText] does.
          * @return Size built from the supplied metrics.
          */
         @Composable
@@ -210,6 +217,7 @@ public data class ConfirmSheetSize(
             actionsGap: Dp = ArecaTheme.spacing.xl2,
             buttonGap: Dp = ArecaTheme.spacing.lg,
             button: ButtonSize = ButtonSize.Medium,
+            balanced: Boolean = true,
         ): ConfirmSheetSize = ConfirmSheetSize(
             sheet = sheet,
             contentPadding = contentPadding,
@@ -226,6 +234,7 @@ public data class ConfirmSheetSize(
             actionsGap = actionsGap,
             buttonGap = buttonGap,
             button = button,
+            balanced = balanced,
         )
     }
 }
@@ -327,7 +336,9 @@ public fun ConfirmSheet(
 
             Text(
                 text = title,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier
+                    .semantics { heading() }
+                    .thenIf(size.balanced) { balancedText(Alignment.CenterHorizontally) },
                 style = size.title,
                 color = style.title,
                 textAlign = TextAlign.Center,
@@ -338,6 +349,7 @@ public fun ConfirmSheet(
 
                 Text(
                     text = description,
+                    modifier = Modifier.thenIf(size.balanced) { balancedText(Alignment.CenterHorizontally) },
                     style = size.description,
                     color = style.description,
                     textAlign = TextAlign.Center,

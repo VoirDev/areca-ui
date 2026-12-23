@@ -3,6 +3,8 @@ package dev.voir.areca.flow.auth.part
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
@@ -12,6 +14,8 @@ import dev.voir.areca.foundation.text.TextColor
 import dev.voir.areca.foundation.text.TextVariant
 import dev.voir.areca.foundation.text.appendTextLink
 import dev.voir.areca.foundation.text.textLinkStyles
+import dev.voir.areca.modifier.balancedText
+import dev.voir.areca.modifier.thenIf
 
 /**
  * The "by continuing you agree to…" line, with the two documents pressable inside the sentence.
@@ -35,6 +39,8 @@ import dev.voir.areca.foundation.text.textLinkStyles
  *   [privacyLabel] goes.
  * @param termsLabel Label of the terms link.
  * @param privacyLabel Label of the privacy link.
+ * @param balanced Whether the sentence wraps into lines of about the same length, as [balancedText]
+ *   does.
  * @throws IllegalArgumentException When [sentence] does not hold `%1$s` and `%2$s` exactly once
  *   each.
  */
@@ -47,6 +53,7 @@ public fun LegalConsent(
     sentence: String = "By continuing, you agree to our %1\$s and %2\$s.",
     termsLabel: String = "Terms of Service",
     privacyLabel: String = "Privacy Policy",
+    balanced: Boolean = true,
 ) {
     val parts = remember(sentence) { legalSentenceParts(sentence) }
 
@@ -58,6 +65,7 @@ public fun LegalConsent(
         textAlign = textAlign,
         termsLabel = termsLabel,
         privacyLabel = privacyLabel,
+        balanced = balanced,
     )
 }
 
@@ -71,6 +79,7 @@ public fun LegalConsent(
  * @param textAlign Alignment of the sentence within the width it is given.
  * @param termsLabel Label of the terms link.
  * @param privacyLabel Label of the privacy link.
+ * @param balanced Whether the lines come out about the same length.
  */
 @Composable
 private fun LegalConsentText(
@@ -81,6 +90,7 @@ private fun LegalConsentText(
     textAlign: TextAlign,
     termsLabel: String,
     privacyLabel: String,
+    balanced: Boolean,
 ) {
     val onHero = LocalAuthOnHero.current
 
@@ -104,8 +114,17 @@ private fun LegalConsentText(
         variant = TextVariant.BodyExtraSmall,
         color = if (onHero) TextColor.OnContrast else TextColor.Muted,
         textAlign = textAlign,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().thenIf(balanced) { balancedText(textAlign.toAlignment()) },
     )
+}
+
+/** Where a sentence narrowed by its balancing stands, so that it stays against the edge it is aligned to. */
+private fun TextAlign.toAlignment(): Alignment.Horizontal = when (this) {
+    TextAlign.Center -> Alignment.CenterHorizontally
+    TextAlign.End -> Alignment.End
+    TextAlign.Left -> AbsoluteAlignment.Left
+    TextAlign.Right -> AbsoluteAlignment.Right
+    else -> Alignment.Start
 }
 
 /** One piece of the legal sentence, in reading order. */

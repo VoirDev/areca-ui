@@ -43,6 +43,8 @@ import dev.voir.areca.icon.BundledIcons
 import dev.voir.areca.icon.ChevronLeft
 import dev.voir.areca.theme.ArecaLabels
 import dev.voir.areca.foundation.text.Text
+import dev.voir.areca.modifier.balancedText
+import dev.voir.areca.modifier.thenIf
 import dev.voir.areca.theme.ArecaTheme
 
 /**
@@ -117,6 +119,8 @@ public data class BottomActionBarStyle(
  * @property button Size of the action.
  * @property leadingTextStyle Type of the copy in the leading slot.
  * @property hintTextStyle Type of the hint line.
+ * @property balanced Whether a hint and a caption that fit on their two lines wrap into lines of about
+ *   the same length, as [dev.voir.areca.modifier.balancedText] does.
  */
 @Immutable
 public data class BottomActionBarSize(
@@ -126,6 +130,7 @@ public data class BottomActionBarSize(
     public val button: ButtonSize,
     public val leadingTextStyle: TextStyle,
     public val hintTextStyle: TextStyle,
+    public val balanced: Boolean = true,
 ) {
     /** The theme's default [BottomActionBarSize], and [default] for building a variation on it. */
     public companion object {
@@ -143,6 +148,8 @@ public data class BottomActionBarSize(
          * @param button Size of the action. Medium: a screen's primary action, within a thumb's reach.
          * @param leadingTextStyle Type of the leading copy.
          * @param hintTextStyle Type of the hint line.
+         * @param balanced Whether a hint and a caption that fit on their two lines wrap into lines of about
+         *   the same length, as [dev.voir.areca.modifier.balancedText] does.
          * @return Size built from the supplied metrics.
          */
         @Composable
@@ -156,6 +163,7 @@ public data class BottomActionBarSize(
             button: ButtonSize = ButtonSize.Medium,
             leadingTextStyle: TextStyle = ArecaTheme.typography.labelMedium,
             hintTextStyle: TextStyle = ArecaTheme.typography.caption,
+            balanced: Boolean = true,
         ): BottomActionBarSize = BottomActionBarSize(
             padding = padding,
             gap = gap,
@@ -163,6 +171,7 @@ public data class BottomActionBarSize(
             button = button,
             leadingTextStyle = leadingTextStyle,
             hintTextStyle = hintTextStyle,
+            balanced = balanced,
         )
     }
 }
@@ -261,10 +270,14 @@ public fun BottomActionBar(
             if (caption != null) {
                 Text(
                     text = caption,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .thenIf(size.balanced) {
+                            balancedText(caption, size.hintTextStyle, HintMaxLines, Alignment.Start)
+                        },
                     style = size.hintTextStyle,
                     color = style.caption,
-                    maxLines = 2,
+                    maxLines = HintMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(size.hintGap))
@@ -318,18 +331,31 @@ public fun BottomActionBar(
 
             if (hint != null) {
                 Spacer(Modifier.height(size.hintGap))
+                // Centred under a button that spans the bar, against the end under one that does not.
+                val centred = leading == null && onBack == null
                 Text(
                     text = hint,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { liveRegion = LiveRegionMode.Polite },
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .thenIf(size.balanced) {
+                            balancedText(
+                                text = hint,
+                                style = size.hintTextStyle,
+                                maxLines = HintMaxLines,
+                                alignment = if (centred) Alignment.CenterHorizontally else Alignment.End,
+                            )
+                        },
                     style = size.hintTextStyle,
                     color = style.hint,
-                    textAlign = if (leading == null && onBack == null) TextAlign.Center else TextAlign.End,
-                    maxLines = 2,
+                    textAlign = if (centred) TextAlign.Center else TextAlign.End,
+                    maxLines = HintMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
         }
     }
 }
+
+/** Most lines a hint or a caption takes before it is cut short. */
+private const val HintMaxLines = 2

@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import dev.voir.areca.foundation.button.Button
 import dev.voir.areca.foundation.text.Text
+import dev.voir.areca.modifier.balancedText
+import dev.voir.areca.modifier.thenIf
 import dev.voir.areca.theme.ArecaTheme
 import dev.voir.areca.theme.millis
 
@@ -109,7 +111,9 @@ public fun StatusScene(
             ) {
                 Text(
                     text = title,
-                    modifier = Modifier.semantics { heading() },
+                    modifier = Modifier
+                        .semantics { heading() }
+                        .thenIf(size.balanced) { balancedText(Alignment.CenterHorizontally) },
                     style = size.titleTextStyle,
                     color = style.title,
                     textAlign = TextAlign.Center,
@@ -118,6 +122,7 @@ public fun StatusScene(
                 if (message != null) {
                     Text(
                         text = message,
+                        modifier = Modifier.thenIf(size.balanced) { balancedText(Alignment.CenterHorizontally) },
                         style = size.messageTextStyle,
                         color = style.message,
                         textAlign = TextAlign.Center,
@@ -128,6 +133,7 @@ public fun StatusScene(
                     Spacer(Modifier.height(size.footnoteGap))
                     Text(
                         text = footnote,
+                        modifier = Modifier.thenIf(size.balanced) { balancedText(Alignment.CenterHorizontally) },
                         style = size.footnoteTextStyle,
                         color = style.message,
                         textAlign = TextAlign.Center,

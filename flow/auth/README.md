@@ -817,7 +817,8 @@ SsoGroup(
 - **Complaints** under the fields are always the application's, as `error: String?`.
 
 `LegalConsent` takes one sentence with `%1$s` for the terms link and `%2$s` for the privacy link,
-passed unformatted. A sentence missing either placeholder, or repeating one, is refused.
+passed unformatted. A sentence missing either placeholder, or repeating one, is refused. The sentence
+wraps into lines of about the same length; `balanced = false` lets each line fill the width.
 
 ```kotlin
 // <string name="legal_consent">By continuing, you agree to our %1$s and %2$s.</string>

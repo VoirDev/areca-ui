@@ -10,6 +10,27 @@ deprecated, and may change a default or a look. What an app has to act on comes 
 
 ## Unreleased
 
+### Migrating
+
+- `StatusScene`, `ConfirmSheet`, `BottomActionBar`, `Fallback(title, …)` (foundation) and
+  `LegalConsent` (auth flow) wrap their short texts into lines of about the same length, so a last
+  line is not a lone word. The texts take the same height. To keep the lines as they were:
+
+  ```kotlin
+  StatusScene(title = "Import complete", size = StatusSceneSize.default(balanced = false))
+  LegalConsent(links = links, onLinkClick = ::open, balanced = false)
+  ```
+
+  `ConfirmSheetSize`, `BottomActionBarSize` and `FallbackSize` take the same `balanced`.
+- Rebuild libraries of your own that use `StatusSceneSize`, `ConfirmSheetSize`,
+  `BottomActionBarSize`, `FallbackSize` or `LegalConsent`: they take a new `balanced` parameter.
+  Calls compile unchanged.
+
+### Added
+
+- **`Modifier.balancedText()`** (foundation): wraps a short text into lines of about the same length,
+  so its last line is not a lone word. [Usage](ui/foundation/README.md#text)
+
 ## 1.3.2 - 2026-12-22
 
 ### Migrating

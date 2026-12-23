@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.voir.areca.foundation.text.Heading
@@ -14,6 +16,7 @@ import dev.voir.areca.foundation.text.HeadingSize
 import dev.voir.areca.foundation.text.Text
 import dev.voir.areca.foundation.text.TextColor
 import dev.voir.areca.foundation.text.TextVariant
+import dev.voir.areca.modifier.balancedText
 import dev.voir.areca.playground.showcase.ShowcaseScaffold
 import dev.voir.areca.playground.showcase.section.Anatomy
 import dev.voir.areca.playground.showcase.section.EdgeCases
@@ -21,6 +24,9 @@ import dev.voir.areca.playground.showcase.section.Playground
 import dev.voir.areca.playground.showcase.section.VariantLayout
 import dev.voir.areca.playground.showcase.section.Variants
 import dev.voir.areca.theme.ArecaTheme
+
+/** A sentence whose last word stands alone on its line in a narrow column. */
+private const val BalancedSample = "Invoices you archive stay here for thirty days before removal."
 
 /** Heading sizes, as a selectable list. */
 private enum class HeadingSizeOption { ExtraSmall, Small, Medium, Large, ExtraLarge }
@@ -122,6 +128,31 @@ fun TextShowcase() = ShowcaseScaffold(
                     supportive = { Text("Supporting copy at the matching step.") },
                 )
             }
+        }
+    }
+
+    Variants(
+        title = "Balanced lines",
+        description = "The same sentence as it wraps by itself and with balancedText: no word is left alone.",
+        layout = VariantLayout.Vertical,
+    ) {
+        variant(name = "Plain") {
+            Text(text = BalancedSample, variant = TextVariant.BodyMedium, modifier = Modifier.width(280.dp))
+        }
+        variant(name = "balancedText()") {
+            Text(
+                text = BalancedSample,
+                variant = TextVariant.BodyMedium,
+                modifier = Modifier.width(280.dp).balancedText(),
+            )
+        }
+        variant(name = "balancedText(CenterHorizontally)", detail = "With textAlign = Center.") {
+            Text(
+                text = BalancedSample,
+                variant = TextVariant.BodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.width(280.dp).balancedText(Alignment.CenterHorizontally),
+            )
         }
     }
 

@@ -176,7 +176,7 @@ public final class dev/voir/areca/flow/auth/part/ComposableSingletons$AuthScaffo
 }
 
 public final class dev/voir/areca/flow/auth/part/LegalConsentKt {
-	public static final fun LegalConsent-noaa8Ok (Ldev/voir/areca/flow/auth/AuthLegalLinks;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;II)V
+	public static final fun LegalConsent-kUnSOEI (Ldev/voir/areca/flow/auth/AuthLegalLinks;Lkotlin/jvm/functions/Function1;Landroidx/compose/ui/Modifier;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
 }
 
 public final class dev/voir/areca/flow/auth/sso/SsoButtonKt {

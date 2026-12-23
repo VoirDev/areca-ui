@@ -160,6 +160,7 @@ object AuthScaffoldDefaults { val MaxWidth: Dp /* 480.dp */ }
     sentence: String = "By continuing, you agree to our %1\$s and %2\$s.",
     termsLabel: String = "Terms of Service",
     privacyLabel: String = "Privacy Policy",
+    balanced: Boolean = true,                      // lines of about the same length
 )
 
 // dev.voir.areca.flow.auth.sso

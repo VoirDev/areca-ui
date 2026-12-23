@@ -27,6 +27,8 @@ import dev.voir.areca.theme.ArecaTheme
  * @property messageTextStyle Style of the message.
  * @property footnoteTextStyle Style of the footnote.
  * @property noteTextStyle Style of the note.
+ * @property balanced Whether the title, the message and the footnote wrap into lines of about the same
+ *   length, as [dev.voir.areca.modifier.balancedText] does.
  */
 @Immutable
 public data class StatusSceneSize(
@@ -40,6 +42,7 @@ public data class StatusSceneSize(
     public val messageTextStyle: TextStyle,
     public val footnoteTextStyle: TextStyle,
     public val noteTextStyle: TextStyle,
+    public val balanced: Boolean = true,
 ) {
     /** The theme's default [StatusSceneSize], and [default] for building a variation on it. */
     public companion object {
@@ -61,6 +64,8 @@ public data class StatusSceneSize(
          * @param messageTextStyle Style of the message.
          * @param footnoteTextStyle Style of the footnote.
          * @param noteTextStyle Style of the note.
+         * @param balanced Whether the title, the message and the footnote wrap into lines of about the same
+         *   length, as [dev.voir.areca.modifier.balancedText] does.
          * @return Size for a scene.
          */
         @Composable
@@ -75,6 +80,7 @@ public data class StatusSceneSize(
             messageTextStyle: TextStyle = ArecaTheme.typography.bodyMedium,
             footnoteTextStyle: TextStyle = ArecaTheme.typography.bodySmall,
             noteTextStyle: TextStyle = ArecaTheme.typography.bodySmall,
+            balanced: Boolean = true,
         ): StatusSceneSize = StatusSceneSize(
             markGap = markGap,
             textInset = textInset,
@@ -86,6 +92,7 @@ public data class StatusSceneSize(
             messageTextStyle = messageTextStyle,
             footnoteTextStyle = footnoteTextStyle,
             noteTextStyle = noteTextStyle,
+            balanced = balanced,
         )
     }
 }

@@ -303,6 +303,29 @@ Text(
 )
 ```
 
+**Balanced lines.** `Modifier.balancedText()` (`dev.voir.areca.modifier`) wraps a short text into
+lines of about the same length, so its last line is not a lone word. The text never gets taller. Use
+it for sentences of two to four lines — a hint, a footer, an empty state — and put it last in the
+modifier, after the width and the padding:
+
+```kotlin
+Text(
+    "Invoices you archive stay here for thirty days before removal.",
+    variant = TextVariant.BodySmall,
+    textAlign = TextAlign.Center,
+    modifier = Modifier.fillMaxWidth().balancedText(Alignment.CenterHorizontally),
+)
+```
+
+`alignment` says where the narrowed text stands in a width fixed from outside: `Start` by default,
+`CenterHorizontally` for a centred text. Never use it with `maxLines`: a text cut short would be
+narrowed to its longest word.
+
+`StatusScene` (title, message, footnote), `ConfirmSheet` (title, description), `BottomActionBar`
+(hint, caption) and `Fallback(title, …)` (title, body) balance their texts themselves. Turn it off
+through the size: `StatusSceneSize.default(balanced = false)`, and the same on `ConfirmSheetSize`,
+`BottomActionBarSize` and `FallbackSize`. Texts you pass in a slot are yours to balance.
+
 **Amounts.** The app formats the figures for the user's locale — grouping, decimal mark, minus sign
 — and passes the parts as an `Amount`. `AmountText` only draws them.
 

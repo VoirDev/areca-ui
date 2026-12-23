@@ -37,7 +37,7 @@ Every foundation symbol is imported from its family's package. Extension composa
 | `….foundation.stat` | `Stat`, `StatGrid`, `StatStyle`, `StatSize`, `LocalStatStyle`, `LocalStatSize` |
 | `….foundation.collection`, `….foundation.table` | `ContentList`, `PagedContentList`, `GroupedContentList`, `GroupedPagedContentList`, `LimitedContentListState`, `PagedContentListState`, `ContentListGroup`, `ContentListGroupLayout`, `ContentListLabels`, `ContentListDefaults`, `LazyVerticalGroupedGrid`, `LazyHorizontalGroupedGrid`, `GroupedGridData`; `Table`, `LazyTable`, `TableColumn` |
 | `….foundation.navigation`, `….foundation.wheel`, `….foundation.slot` | `LocalTabReselect`, `OnTabReselect`, `ScrollToTopOnTabReselect`, `NavList`, `NavNode`, `NavData`, `NavItem`, `SwipePager`, `PagerControls`, `PageIndicator`, `PageIndicatorVariant`, `PageIndicatorStyle`, `PageIndicatorSize`, `PageCounter`, `PageCounterStyle`, `PageCounterSize`, `rememberPagerController`; `WheelPicker`, `WheelPickerColumn`, `WheelPickerItem`, `WheelPickerHighlight`, `WheelPickerEdgeFade`, `rememberWheelPickerColumnState`; `SlotRow`, `SlotRowLayout` (`Default`, `Auto`, `Center`, `Top`, `FirstLine`, `Centered`, `Fill`, `wrap(…)`), `SlotRowAlignment`, `Modifier.firstLineCenter(textStyle)`, `FirstLineCenter` |
-| `dev.voir.areca.indication`, `.modifier`, `.platform`, `.shape` | `TouchIndication`, `FadeIndication`, `StrokeIndication`, `LiquidSweepIndication`, `FocusOutline`; `clickCursor`, `minimumTouchTarget`, `thenIf`; `SystemBars`; `SquircleShape` |
+| `dev.voir.areca.indication`, `.modifier`, `.platform`, `.shape` | `TouchIndication`, `FadeIndication`, `StrokeIndication`, `LiquidSweepIndication`, `FocusOutline`; `balancedText`, `clickCursor`, `minimumTouchTarget`, `thenIf`; `SystemBars`; `SquircleShape` |
 | `….foundation.adaptive` | `AdaptiveNavigation`, `AdaptiveNavigationStyle`, `AdaptiveNavigationLayout`, `AdaptiveNavigationScope`, `CompactNavigation`, `AdaptiveToolbar`, `AdaptiveToolbarAction`, `EdgeColumn`, `EdgeColumnSide`, `EdgeColumnStyle`, `EdgeColumnSize`, `EdgeButton`, `EdgeButtonEmphasis`, `VerticalTabBar`, `EdgeStatus`, `FloatingSidebar`, `NavRail`, `NavDestination`, `NavRailStyle`, `NavRailSize`, `ListDetail`, `ListDetailScope`, `SupportingPane`, `SupportingPaneScope`, `ContentColumn`, `AdaptiveGrid`, `AdaptiveSheet`, `AdaptiveMenu`, `AdaptiveMenuItem`, `AdaptiveMenuPresentation`, `LocalAdaptiveMenuPresentation`, `AdaptiveMenuStyle`, `LocalAdaptiveMenuStyle`, `AdaptiveMenuSize`, `LocalAdaptiveMenuSize`, `AdaptiveMenuIconPosition`, `contextMenu`, `AdaptiveDefaults` |
 | `dev.voir.areca.window` | `WindowClass`, `WindowFold`, `FoldOrientation`, `FoldState`, `WidthClass`, `HeightClass`, `InputMode`, `WindowProfile`, `adaptive`, `AdaptiveContent`, `WindowClassBox`, `ProvideWindowClass` |
 | `dev.voir.areca` | `ExperimentalArecaApi` |
@@ -262,6 +262,12 @@ fun AnnounceOnChange(text: String?)
 fun SystemBars(color: Color, lightIcons: Boolean = color.luminance() < 0.5f) // Android only acts
 fun Modifier.minimumTouchTarget(minimum: Dp = MinimumTouchTarget): Modifier
 fun Modifier.clickCursor(enabled: Boolean = true): Modifier
+fun Modifier.balancedText(alignment: Alignment.Horizontal = Alignment.Start): Modifier
+// Evens out the lines of a two- to four-line text; its height never changes. Last in the text's
+// modifier; pass Alignment.CenterHorizontally with textAlign = Center; never with maxLines.
+// StatusScene, ConfirmSheet, BottomActionBar and Fallback(title, …) already balance their own texts:
+// do not add it there. Off with `balanced = false` on StatusSceneSize, ConfirmSheetSize,
+// BottomActionBarSize or FallbackSize `.default(…)`, and on LegalConsent itself.
 fun Modifier.thenIf(condition: Boolean, modifier: @Composable Modifier.() -> Modifier): Modifier
 // TouchIndication(shape), FadeIndication, StrokeIndication, LiquidSweepIndication: pass one as the
 // `indication` of Modifier.clickable on a custom pressable surface (recipes.md).
